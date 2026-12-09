@@ -1,0 +1,17 @@
+git bundle verify; git ls-remote bundle; git diff code/de61531; Get-FileHash
+The bundle contains these 2 refs:
+78c56b2e2f4c14b0e365da3a253f0d135a17a6a0 HEAD
+78c56b2e2f4c14b0e365da3a253f0d135a17a6a0 refs/heads/stage-01/runtime
+The bundle records a complete history.
+The bundle uses this hash algorithm: sha1
+models/sokrat-stage01.bundle is okay
+78c56b2e2f4c14b0e365da3a253f0d135a17a6a0	refs/heads/stage-01/runtime
+78c56b2e2f4c14b0e365da3a253f0d135a17a6a0	HEAD
+68D631D19C49ABB4D9E12AF8FCEF1D9131A5DC78CF4CAC7EAF0AA59613C82F84
+6E1270A0E1127E2C64EDB2A8B5695CBA2F5188ECAE58F9513CE94B2740BBFC4A
+git status and Kaggle authentication preflight
+## stage-01/runtime
+?? docs/reports/stage-01/logs/fallback-raw-rework.log
+?? docs/reports/stage-02/
+kaggle_cli_available=False legacy_config_present=False kaggle_env_names_count=0 browser_iab=login_required
+exit_code=0 elapsed_seconds=0.9334487

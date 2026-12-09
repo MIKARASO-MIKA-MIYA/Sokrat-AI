@@ -1,0 +1,31 @@
+python -uB -
+from collections import Counter
+import json,csv,hashlib
+from pathlib import Path
+from training.prepare import build
+from training.quality import template_key
+
+_,train,val,_,_=build()
+check=list(csv.DictReader(Path('data/check.csv').open(encoding='utf-8')))
+for name,items in [('train',train),('validation',val)]:
+    ph=[(r,json.loads(e['messages'][-1]['content'])) for r,e in items if r['topic']=='pH сильной кислоты']
+    print(name,'ph_topic',len(ph),'task_formula',dict(Counter(f"{r['is_correct']}/{acid}" for r,t in ph for acid in ['HCl','H₂SO₄'] if acid in r['task'])))
+    for acid in ('HCl','H₂SO₄'):
+        flags=[r['id'] for r,t in ph if acid in r['task'] and any(other in ' '.join(t['hint_steps']) for other in ('HCl','H₂SO₄') if other!=acid)]
+        print(name,'topic_other_acid_hints',acid,len(flags),json.dumps(flags))
+    wrong=[r for r,_ in items if r['is_correct']=='false']
+    print(name,'wrong_labels',len(wrong),'wrong_with_your_method_claim',sum(('ты ' in r['ref_diagnosis'].lower() or 'сен ' in r['ref_diagnosis'].lower()) for r in wrong))
+known={template_key(r['task']) for r,_ in train+val}
+print('all_check_template_overlap',sum(template_key(r['task']) in known for r in check))
+print('check_sha',hashlib.sha256(Path('data/check.csv').read_bytes()).hexdigest())
+train ph_topic 0 task_formula {}
+train topic_other_acid_hints HCl 0 []
+train topic_other_acid_hints H₂SO₄ 0 []
+train wrong_labels 1162 wrong_with_your_method_claim 1131
+validation ph_topic 42 task_formula {'false/H₂SO₄': 20, 'true/H₂SO₄': 6, 'true/HCl': 10, 'false/HCl': 6}
+validation topic_other_acid_hints HCl 10 ["1500", "1406", "1796", "1984", "1965", "1636", "1356", "364", "135", "1921"]
+validation topic_other_acid_hints H₂SO₄ 0 []
+validation wrong_labels 239 wrong_with_your_method_claim 239
+all_check_template_overlap 89
+check_sha 5ecefcbeddee0d0d1c3fe2a996ffec95b9861f2573033dd0220ccaf5c33270ba
+exit_code=0 elapsed_seconds=2.2064019
