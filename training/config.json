@@ -1,0 +1,63 @@
+{
+  "source_sha256": "8a2d85de67f5954613bdf43cd5cb3bafd3e779ef7bbb2a1f0f23cd6a4e8c9b4e",
+  "source_rows": 2000,
+  "seed": 20261209,
+  "validation_fraction": 0.18,
+  "system_prompt": "Ты — ИИ-репетитор. Отвечай на языке записи: ru — по-русски, kk — по-казахски. Верный ответ используй только для проверки. Никогда не называй его прямо или косвенно. По конечному ответу нельзя достоверно знать, как решал ученик: формулируй предполагаемую ошибку как гипотезу. Если ответ верен, подтверди это и кратко объясни правило без повторения результата. Верни только JSON с полями diagnosis, hint_steps (2–4 содержательных шага), check_question.",
+  "model_id": "Qwen/Qwen3.5-0.8B",
+  "model_revision": "2fc06364715b967f1860aea9cf38778875588b17",
+  "transformers_version": "5.3.0",
+  "enable_thinking": false,
+  "loss": "assistant_only",
+  "ignore_index": -100,
+  "max_length": 2048,
+  "prepared_splits": {
+    "train": {"records": 1634, "sha256": "6bf91665c8a74a997611d8c36fa98cedd95a637fd11b84eb4f30f5f19d23ddcc"},
+    "validation": {"records": 353, "sha256": "a304c08bd4f511bdb5a6337c69e85e4aa5caa1c4666792acd109a677452cb7b5"}
+  },
+  "versions": {
+    "torch": "2.9.1",
+    "peft": "0.19.1",
+    "accelerate": "1.12.0",
+    "huggingface-hub": "1.33.0",
+    "tokenizers": "0.22.2",
+    "safetensors": "0.7.0",
+    "jinja2": "3.1.6",
+    "sentencepiece": "0.2.1",
+    "protobuf": "6.33.5",
+    "numpy": "1.26.4"
+  },
+  "lora": {
+    "rank": 32,
+    "alpha": 64,
+    "dropout": 0.05,
+    "full_attention": ["q_proj", "k_proj", "v_proj", "o_proj"],
+    "linear_attention": ["in_proj_qkv", "in_proj_z", "in_proj_b", "in_proj_a", "out_proj"]
+  },
+  "training": {
+    "seed": 42,
+    "epochs": 3,
+    "learning_rate": 0.0001,
+    "effective_batch_size": 16,
+    "per_device_train_batch_size": 1,
+    "per_device_eval_batch_size": 1,
+    "world_size": 2,
+    "optimizer": "adamw_torch",
+    "scheduler": "cosine",
+    "warmup_ratio": 0.05,
+    "max_grad_norm": 1.0,
+    "precision": "fp16",
+    "fp16_initial_scale": 1024.0,
+    "logging_steps": 5,
+    "smoke_steps": 1
+  },
+  "generation": {"per_subject_language": 3, "max_new_tokens": 256},
+  "export": {
+    "llama_tag": "b13075",
+    "llama_commit": "c0bdc415ba4e845d6d26dc952148a2be50bd4201",
+    "ubuntu_cpu_archive_sha256": "81aaad80f1b35cf663582b840f83307741b55333028e559b76eea22f30657a71",
+    "quantizations": ["Q8_0", "Q4_K_M", "Q5_K_M"],
+    "threads": 4,
+    "startup_timeout_s": 60
+  }
+}

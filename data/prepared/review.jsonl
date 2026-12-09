@@ -1,0 +1,13 @@
+{"id":"45","subject":"chemistry","language":"ru","topic":"законы Фарадея","is_correct":"false","error_type":"faraday_charge_number","reasons":["unspecified_copper_oxidation_state"]}
+{"id":"126","subject":"chemistry","language":"kk","topic":"законы Фарадея","is_correct":"false","error_type":"faraday_charge_number","reasons":["unspecified_copper_oxidation_state"]}
+{"id":"292","subject":"chemistry","language":"ru","topic":"законы Фарадея","is_correct":"false","error_type":"faraday_charge_number","reasons":["unspecified_copper_oxidation_state"]}
+{"id":"381","subject":"chemistry","language":"ru","topic":"законы Фарадея","is_correct":"true","error_type":"","reasons":["unspecified_copper_oxidation_state"]}
+{"id":"1028","subject":"chemistry","language":"kk","topic":"законы Фарадея","is_correct":"false","error_type":"faraday_charge_number","reasons":["unspecified_copper_oxidation_state"]}
+{"id":"1037","subject":"chemistry","language":"kk","topic":"законы Фарадея","is_correct":"false","error_type":"faraday_charge_number","reasons":["unspecified_copper_oxidation_state"]}
+{"id":"1257","subject":"chemistry","language":"ru","topic":"pH сильной кислоты","is_correct":"true","error_type":"","reasons":["literal_or_equivalent_answer"]}
+{"id":"1307","subject":"chemistry","language":"kk","topic":"законы Фарадея","is_correct":"false","error_type":"faraday_charge_number","reasons":["unspecified_copper_oxidation_state"]}
+{"id":"1332","subject":"math","language":"kk","topic":"логарифмическое уравнение и ОДЗ","is_correct":"false","error_type":"log_domain","reasons":["answer_also_in_task"]}
+{"id":"1628","subject":"informatics","language":"ru","topic":"объём растрового изображения","is_correct":"false","error_type":"bits_vs_bytes","reasons":["answer_also_in_task"]}
+{"id":"1640","subject":"chemistry","language":"ru","topic":"законы Фарадея","is_correct":"true","error_type":"","reasons":["unspecified_copper_oxidation_state"]}
+{"id":"1684","subject":"math","language":"ru","topic":"логарифмическое уравнение и ОДЗ","is_correct":"false","error_type":"log_domain","reasons":["answer_also_in_task"]}
+{"id":"1927","subject":"math","language":"kk","topic":"логарифмическое уравнение и ОДЗ","is_correct":"false","error_type":"log_domain","reasons":["answer_also_in_task"]}

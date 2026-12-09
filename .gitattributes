@@ -1,0 +1,6 @@
+*.sh text eol=lf
+training/*.py text eol=lf
+training/*.json text eol=lf
+tests/*.py text eol=lf
+data/prepared/*.jsonl text eol=lf
+data/prepared/*.json text eol=lf
