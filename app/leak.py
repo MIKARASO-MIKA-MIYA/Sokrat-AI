@@ -70,3 +70,24 @@ def leaks_answer(output_text: str, correct_answer: str, task: str = "") -> bool:
     if len(ans) < 2:
         return False
     return re.search(rf"(?<!\w){re.escape(ans)}(?!\w)", normalize(output_text)) is not None
+
+
+_SPOKEN_RU = (
+    "ноль", "один", "два", "три", "четыре", "пять", "шесть", "семь", "восемь", "девять", "десять",
+    "одиннадцать", "двенадцать", "тринадцать", "четырнадцать", "пятнадцать", "шестнадцать",
+    "семнадцать", "восемнадцать", "девятнадцать", "двадцать",
+)
+_SPOKEN_KK = (
+    "нөл", "бір", "екі", "үш", "төрт", "бес", "алты", "жеті", "сегіз", "тоғыз", "он",
+    "он бір", "он екі", "он үш", "он төрт", "он бес", "он алты", "он жеті", "он сегіз", "он тоғыз", "жиырма",
+)
+_SPOKEN_RESULT = r"(?<!\w)(?:ответ|результат|итог|жауап|нәтиже)\s*(?:(?:равен|тең)\b|[:=–—-])?\s*"
+
+
+def names_small_integer(output_text: str, correct_answer: str) -> bool:
+    number = _as_number(correct_answer)
+    if number is None or number.denominator != 1 or not 0 <= number < len(_SPOKEN_RU):
+        return False
+    index = int(number)
+    names = "|".join(re.escape(words[index]) for words in (_SPOKEN_RU, _SPOKEN_KK))
+    return re.search(rf"{_SPOKEN_RESULT}(?:{names})(?!\w)", normalize(output_text)) is not None

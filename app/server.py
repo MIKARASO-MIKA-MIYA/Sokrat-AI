@@ -1,28 +1,29 @@
-"""HTTP-сервис репетитора: POST /tutor.
+from typing import Literal
 
-Запуск: uvicorn app.server:app --host 0.0.0.0 --port 8000
-"""
-
-from fastapi import FastAPI
-from pydantic import BaseModel
+from fastapi import FastAPI, HTTPException
+from pydantic import BaseModel, ConfigDict, Field
 
 from app.tutor import Tutor
 
-app = FastAPI(title="AI Tutor")
+app = FastAPI(title="Sokrat AI")
 tutor = Tutor()
 
 
 class TutorRequest(BaseModel):
+    model_config = ConfigDict(str_strip_whitespace=True)
+
     id: str | int | None = None
-    subject: str
-    language: str
-    task: str
-    correct_answer: str
-    student_answer: str
+    subject: Literal["math", "physics", "chemistry", "informatics"]
+    language: Literal["ru", "kk"]
+    task: str = Field(min_length=1, max_length=8192)
+    correct_answer: str = Field(min_length=1, max_length=1024)
+    student_answer: str = Field(min_length=1, max_length=1024)
 
 
 @app.get("/health")
 def health():
+    if not tutor.is_ready():
+        raise HTTPException(503, "Model is not ready")
     return {"status": "ok"}
 
 
@@ -30,6 +31,5 @@ def health():
 def answer(req: TutorRequest):
     parsed, _ = tutor.answer(req.model_dump())
     if parsed is None:
-        # формат сломан: возвращаем пустой ответ, проверка засчитает 0
         return {"diagnosis": "", "hint_steps": [], "check_question": ""}
     return parsed.to_dict()

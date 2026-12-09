@@ -1,0 +1,16 @@
+*
+!Dockerfile
+!requirements.txt
+!app/
+!app/*.py
+!prompts/
+!prompts/system.txt
+!training/
+!training/quality.py
+!data/
+!data/train.csv
+!models/
+!models/.gitkeep
+!models/model.gguf
+!docker/
+!docker/entrypoint.sh

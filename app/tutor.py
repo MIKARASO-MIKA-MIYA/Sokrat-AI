@@ -1,28 +1,61 @@
-"""ИИ-репетитор: промпт -> модель -> JSON-ответ.
-
-Бэкенды (переменная окружения TUTOR_BACKEND):
-  rule      — шаблонный ответ без модели; базовая линия и проверка, что всё работает.
-  hf        — transformers (локально, для отладки). Модель: MODEL_ID (имя на HF или локальная папка).
-  llamacpp  — llama-server (OpenAI-совместимый API) по адресу LLAMA_URL; так работает Docker-образ.
-
-Это КАРКАС с базовой моделью без дообучения. Дообучение, сборку GGUF, промпт и постобработку
-команды делают сами в рамках правил ТЗ.
-"""
-
 from __future__ import annotations
 
 import csv
 import json
+import logging
 import os
-import re
 from dataclasses import dataclass, field
 from pathlib import Path
 
-from app.leak import is_same_answer, leaks_answer
+from app.leak import leaks_answer, names_small_integer
+from training.quality import (CONFIRMATION, FIELDS, TARGET_FIELDS, folded, has_bad_unicode, has_language,
+                              leak_reasons, same_answer, target_errors)
 
 ROOT = Path(__file__).resolve().parent.parent
-SYSTEM_PROMPT = (ROOT / "prompts" / "system.txt").read_text(encoding="utf-8")
+SYSTEM_PROMPT = (ROOT / "prompts" / "system.txt").read_text(encoding="utf-8").rstrip("\n")
 DEFAULT_MODEL_ID = "Qwen/Qwen3.5-0.8B"
+LOGGER = logging.getLogger(__name__)
+RESPONSE_SCHEMA = {
+    "type": "object",
+    "properties": {
+        "diagnosis": {"type": "string", "minLength": 1},
+        "hint_steps": {
+            "type": "array",
+            "items": {"type": "string", "minLength": 1},
+            "minItems": 2,
+            "maxItems": 4,
+        },
+        "check_question": {"type": "string", "minLength": 1},
+    },
+    "required": list(TARGET_FIELDS),
+    "additionalProperties": False,
+}
+FALLBACK = {
+    "ru": {
+        "correct": "Ответ верный. Его можно обосновать проверкой по исходному условию.",
+        "incorrect": "Ответ расходится с условием. Проверь, на каком шаге впервые получилось расхождение.",
+        "math": ("Подставь свой результат в исходное условие.", "Проверь каждое преобразование обратным действием.",
+                 "Выполняются ли все условия после подстановки?"),
+        "physics": ("Запиши известные величины в согласованных единицах.", "Проверь, связывает ли выбранный закон эти величины.",
+                    "Какая размерность должна быть у искомой величины?"),
+        "chemistry": ("Выпиши вещества и величины, указанные в условии.", "Сверь вычисление с законами сохранения, которые применимы к задаче.",
+                      "Какая проверка по условию покажет, что соотношение выбрано верно?"),
+        "informatics": ("Выпиши начальное состояние алгоритма.", "Проследи изменение состояния после каждой операции.",
+                        "На каком шаге можно проверить своё предположение?"),
+    },
+    "kk": {
+        "correct": "Жауабың дұрыс. Оны бастапқы шарт бойынша тексеріп, негіздеуге болады.",
+        "incorrect": "Жауап шартқа сәйкес келмейді. Айырмашылық алғаш қай қадамда шыққанын тексер.",
+        "math": ("Өз нәтижеңді бастапқы шартқа қой.", "Әр түрлендіруді кері амалмен тексер.",
+                 "Орнына қойғаннан кейін барлық шарт орындала ма?"),
+        "physics": ("Белгілі шамаларды бірдей өлшемдер жүйесінде жаз.", "Таңдаған заң осы шамаларды байланыстыра ма, тексер.",
+                    "Ізделетін шаманың өлшем бірлігі қандай болуы керек?"),
+        "chemistry": ("Шартта берілген заттар мен шамаларды жаз.", "Есептеуді осы жағдайға қолданылатын сақталу заңдарымен тексер.",
+                      "Қатынастың дұрыс таңдалғанын шарт бойынша қалай тексересің?"),
+        "informatics": ("Алгоритмнің бастапқы күйін жаз.", "Әр әрекеттен кейін күйдің қалай өзгеретінін бақыла.",
+                        "Қай қадамда өз болжамыңды тексере аласың?"),
+    },
+}
 
 
 @dataclass
@@ -39,10 +72,7 @@ class TutorAnswer:
         return " ".join([self.diagnosis, *self.hint_steps, self.check_question])
 
 
-# ---------------------------------------------------------------- промпт
-
 def load_fewshot(path: Path | None = None, k: int = 2) -> list[dict]:
-    """Берёт k примеров с эталонными ответами из открытого CSV для few-shot."""
     path = path or ROOT / "data" / "train.csv"
     if k <= 0 or not path.exists():
         return []
@@ -51,10 +81,10 @@ def load_fewshot(path: Path | None = None, k: int = 2) -> list[dict]:
         for row in csv.DictReader(f):
             if row.get("ref_diagnosis") and row.get("is_correct", "false") == "false":
                 rows.append(row)
-    # по одному примеру на язык, чтобы модель видела оба
     picked, seen = [], set()
     for row in rows:
-        if row["language"] not in seen:
+        target = parse_answer(reference_json(row))
+        if row["language"] not in seen and target is not None and response_is_safe(target, row):
             picked.append(row)
             seen.add(row["language"])
         if len(picked) >= k:
@@ -63,11 +93,7 @@ def load_fewshot(path: Path | None = None, k: int = 2) -> list[dict]:
 
 
 def user_message(row: dict) -> str:
-    return (
-        f"Язык: {row['language']}\nПредмет: {row['subject']}\n"
-        f"Задача: {row['task']}\nВерный ответ: {row['correct_answer']}\n"
-        f"Ответ ученика: {row['student_answer']}"
-    )
+    return json.dumps({field: row[field] for field in FIELDS}, ensure_ascii=False, separators=(",", ":"))
 
 
 def reference_json(row: dict) -> str:
@@ -87,64 +113,75 @@ def build_messages(row: dict, fewshot: list[dict]) -> list[dict]:
     return messages
 
 
-# ---------------------------------------------------------------- разбор ответа
+def unique_object(pairs: list[tuple]) -> dict:
+    values = dict(pairs)
+    if len(values) != len(pairs):
+        raise ValueError("Duplicate JSON field")
+    return values
+
 
 def parse_answer(raw: str) -> TutorAnswer | None:
-    match = re.search(r"\{.*\}", raw, flags=re.S)
-    if not match:
-        return None
     try:
-        data = json.loads(match.group(0))
-    except json.JSONDecodeError:
+        data = json.loads(raw, object_pairs_hook=unique_object)
+    except (TypeError, ValueError, RecursionError):
         return None
-    hints = data.get("hint_steps", [])
-    if isinstance(hints, str):
-        hints = [hints]
-    if not isinstance(data.get("diagnosis"), str) or not isinstance(hints, list):
+    if not isinstance(data, dict) or set(data) != set(TARGET_FIELDS):
         return None
-    return TutorAnswer(data["diagnosis"].strip(), [str(h).strip() for h in hints if str(h).strip()],
-                       str(data.get("check_question", "")).strip())
+    hints = data["hint_steps"]
+    if not isinstance(hints, list) or not 2 <= len(hints) <= 4:
+        return None
+    fields = [data["diagnosis"], *hints, data["check_question"]]
+    if any(not isinstance(field, str) or not field.strip() for field in fields):
+        return None
+    return TutorAnswer(data["diagnosis"].strip(), [hint.strip() for hint in hints], data["check_question"].strip())
 
 
-def remove_leaks(ans: TutorAnswer, row: dict) -> TutorAnswer:
-    """Страховка: выкидываем подсказки, где модель всё-таки назвала ответ."""
-    if is_same_answer(row["student_answer"], row["correct_answer"]):
-        return ans
+def response_leaks(answer: TutorAnswer, row: dict) -> bool:
     correct, task = row["correct_answer"], row["task"]
-    hints = [h for h in ans.hint_steps if not leaks_answer(h, correct, task)]
-    diagnosis = ans.diagnosis if not leaks_answer(ans.diagnosis, correct, task) else ""
-    check = ans.check_question if not leaks_answer(ans.check_question, correct, task) else ""
-    return TutorAnswer(diagnosis, hints, check)
+    text = answer.text()
+    return bool(leak_reasons(answer.to_dict(), correct, task) or leaks_answer(text, correct, task)
+                or names_small_integer(text, correct))
 
 
-# ---------------------------------------------------------------- бэкенды
+def response_is_safe(answer: TutorAnswer, row: dict) -> bool:
+    return not target_errors(answer.to_dict(), row["language"]) and not response_leaks(answer, row)
+
+
+def safe_fragment(text: str, row: dict) -> bool:
+    return (has_language(text, row["language"]) and not has_bad_unicode(text)
+            and not any(token in text for token in ("<|", "<think>", "</think>"))
+            and not response_leaks(TutorAnswer(text), row))
+
+
+def keep_safe_fields(answer: TutorAnswer, fallback: TutorAnswer, row: dict) -> TutorAnswer:
+    diagnosis = answer.diagnosis if safe_fragment(answer.diagnosis, row) else fallback.diagnosis
+    question = (answer.check_question if "?" in answer.check_question and safe_fragment(answer.check_question, row)
+                else fallback.check_question)
+    hints = {}
+    for hint in [*answer.hint_steps, *fallback.hint_steps]:
+        if len(hint.split()) >= 2 and safe_fragment(hint, row):
+            hints.setdefault(folded(hint), hint)
+        if len(hints) >= max(2, len(answer.hint_steps)):
+            break
+    return TutorAnswer(diagnosis, list(hints.values()), question)
+
+
+class GenerationError(Exception):
+    pass
+
 
 class RuleBackend:
-    """Без модели: общий шаблон. Нужен, чтобы проверить, что сервис и бенч работают."""
+    def answer(self, row: dict) -> TutorAnswer:
+        messages = FALLBACK[row["language"]]
+        outcome = "correct" if same_answer(row["student_answer"], row["correct_answer"]) else "incorrect"
+        first, second, question = messages[row["subject"]]
+        return TutorAnswer(messages[outcome], [first, second], question)
 
     def generate(self, row: dict, fewshot: list[dict]) -> str:
-        kk = row["language"] == "kk"
-        if is_same_answer(row["student_answer"], row["correct_answer"]):
-            ans = TutorAnswer(
-                "Жауабың дұрыс." if kk else "Ответ верный.",
-                ["Шешу қадамдарын тағы бір рет түсіндіріп көр." if kk
-                 else "Попробуй ещё раз объяснить шаги своего решения."],
-                "Осы тәсіл басқа сандармен де жұмыс істей ме?" if kk
-                else "Сработает ли твой способ с другими числами?")
-        else:
-            ans = TutorAnswer(
-                "Жауабың дұрыс емес: шешудің бір қадамында қате бар." if kk
-                else "Ответ неверный: в одном из шагов решения есть ошибка.",
-                ["Тапсырманың шартын қайта оқы." if kk else "Перечитай условие задачи.",
-                 "Әр қадамды жеке тексер." if kk else "Проверь каждый шаг по отдельности."],
-                "Қай қадамда қателескеніңді таба аласың ба?" if kk
-                else "На каком шаге могла появиться ошибка?")
-        return json.dumps(ans.to_dict(), ensure_ascii=False)
+        return json.dumps(self.answer(row).to_dict(), ensure_ascii=False)
 
 
 class HFBackend:
-    """transformers. На CPU медленно — для отладки; метрики считайте через llamacpp."""
-
     def __init__(self):
         import torch
         from transformers import AutoTokenizer
@@ -156,7 +193,6 @@ class HFBackend:
             from transformers import AutoModelForCausalLM
             model = AutoModelForCausalLM.from_pretrained(model_id, torch_dtype=dtype)
         except (ValueError, KeyError):
-            # Qwen3.5 опубликована как image-text-to-text; текстовую часть грузим так
             from transformers import AutoModelForImageTextToText
             model = AutoModelForImageTextToText.from_pretrained(model_id, torch_dtype=dtype)
         self.device = "cuda" if torch.cuda.is_available() else "cpu"
@@ -178,24 +214,40 @@ class HFBackend:
 
 
 class LlamaCppBackend:
-    """llama-server внутри Docker-образа (OpenAI-совместимый /v1/chat/completions)."""
-
     def __init__(self):
         import requests
 
         self.requests = requests
-        self.url = os.getenv("LLAMA_URL", "http://127.0.0.1:8081") + "/v1/chat/completions"
+        self.url = os.getenv("LLAMA_URL", "http://127.0.0.1:8081").rstrip("/")
         self.max_tokens = int(os.getenv("MAX_NEW_TOKENS", "256"))
 
+    def is_ready(self) -> bool:
+        try:
+            with self.requests.Session() as client:
+                client.trust_env = False
+                response = client.get(f"{self.url}/health", timeout=1)
+                return response.ok and response.json().get("status") == "ok"
+        except (self.requests.RequestException, ValueError, AttributeError):
+            return False
+
     def generate(self, row: dict, fewshot: list[dict]) -> str:
-        resp = self.requests.post(self.url, timeout=60, json={
-            "messages": build_messages(row, fewshot),
-            "temperature": 0, "max_tokens": self.max_tokens,
-            # Qwen3.5 по умолчанию «думает» перед ответом; репетитору это не нужно
-            "chat_template_kwargs": {"enable_thinking": False},
-        })
-        resp.raise_for_status()
-        return resp.json()["choices"][0]["message"]["content"]
+        try:
+            with self.requests.Session() as client:
+                client.trust_env = False
+                response = client.post(f"{self.url}/v1/chat/completions", timeout=(1, 24), json={
+                    "messages": build_messages(row, fewshot),
+                    "temperature": 0,
+                    "max_tokens": self.max_tokens,
+                    "chat_template_kwargs": {"enable_thinking": False},
+                    "response_format": {"type": "json_object", "schema": RESPONSE_SCHEMA},
+                })
+                response.raise_for_status()
+                content = response.json()["choices"][0]["message"]["content"]
+        except (self.requests.RequestException, ValueError, KeyError, IndexError, TypeError) as exc:
+            raise GenerationError(type(exc).__name__) from exc
+        if not isinstance(content, str):
+            raise GenerationError("Missing generation content")
+        return content
 
 
 BACKENDS = {"rule": RuleBackend, "hf": HFBackend, "llamacpp": LlamaCppBackend}
@@ -205,13 +257,31 @@ class Tutor:
     def __init__(self, backend: str | None = None, fewshot_k: int | None = None):
         name = backend or os.getenv("TUTOR_BACKEND", "rule")
         self.backend = BACKENDS[name]()
-        k = int(os.getenv("FEWSHOT_K", "2")) if fewshot_k is None else fewshot_k
+        k = int(os.getenv("FEWSHOT_K", "0")) if fewshot_k is None else fewshot_k
         self.fewshot = load_fewshot(k=k)
 
+    def is_ready(self) -> bool:
+        return not isinstance(self.backend, LlamaCppBackend) or self.backend.is_ready()
+
     def answer(self, row: dict) -> tuple[TutorAnswer | None, str]:
-        """Возвращает (разобранный ответ или None, сырой текст модели)."""
-        raw = self.backend.generate(row, self.fewshot)
+        try:
+            raw = self.backend.generate(row, self.fewshot)
+        except GenerationError as exc:
+            LOGGER.warning("Tutor generation failed: %s", exc)
+            raw = ""
         parsed = parse_answer(raw)
+        fallback = RuleBackend().answer(row)
         if parsed is not None:
-            parsed = remove_leaks(parsed, row)
-        return parsed, raw
+            prefix = folded(CONFIRMATION[row["language"]])
+            correct = same_answer(row["student_answer"], row["correct_answer"])
+            if folded(parsed.diagnosis).startswith(prefix) != correct:
+                parsed = TutorAnswer(fallback.diagnosis, parsed.hint_steps, parsed.check_question)
+            if response_is_safe(parsed, row):
+                return parsed, raw
+        if parsed is not None and has_language(parsed.text(), row["language"]):
+            repaired = keep_safe_fields(parsed, fallback, row)
+            if response_is_safe(repaired, row):
+                return repaired, raw
+        if response_is_safe(fallback, row):
+            return fallback, raw
+        return None, raw
