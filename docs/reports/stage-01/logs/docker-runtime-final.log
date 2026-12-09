@@ -1,0 +1,132 @@
+docker network create --internal sokrat-stage01-eval
+ef7fde4fff2755d293d2530ebec753155b36bac1c55a984a73f1af96ad7dd94f
+docker run --rm --network sokrat-stage01-eval --cpuset-cpus 0-3 --cpus 4 --memory 8g --memory-swap 8g --read-only --tmpfs /tmp:size=512m sokrat-stage01-local:runtime
+Model required at /srv/tutor/models/model.gguf. ALLOW_BASE_MODEL=1 enables the baseline for development.
+missing_model_exit_code=1
+docker run --detach --name sokrat-stage01-runtime-final --rm --network sokrat-stage01-eval --cpuset-cpus 0-3 --cpus 4 --memory 8g --memory-swap 8g --read-only --tmpfs /tmp:size=512m -e ALLOW_BASE_MODEL=1 --mount type=bind,source=bench,target=/srv/tutor/bench,readonly --mount type=bind,source=data/check.csv,target=/audit-check.csv,readonly sokrat-stage01-local:runtime
+b627663cf7cb7a834bba5782ec572de9a1bcaeee69a458b15b77d95870c1d604
+FastAPI readiness exit_code=0 elapsed_seconds=1.9520927 {"status":"ok"}
+sokrat-stage01-eval 0-3 4000000000 8589934592 8589934592 true {"/tmp":"size=512m"}
+internal=true
+size=1968940942 id=sha256:c0bb8d3af88c9920c1ceb32afb65c2ee816aa7367c2e1af6fe4c465d49d12343
+c09b57af28f8113d31bcff245ae9c02fd0b3c0be3557010cf2ad168efe7a2ce4  /opt/models/base.gguf
+version: 1.1.1-dev (build 13075, commit c0bdc415b)
+built with GNU 11.4.0 for Linux x86_64
+docker run --rm --network sokrat-stage01-eval --entrypoint curl sokrat-stage01-local:runtime -fsS --max-time 10 http://sokrat-stage01-runtime-final:8000/health
+{"status":"ok"}
+sidecar_health_exit_code=0
+docker exec -i sokrat-stage01-runtime-final python3 -uB - with probe source below
+import json
+import time
+from collections import Counter, defaultdict
+from pathlib import Path
+
+import requests
+
+from app.tutor import LlamaCppBackend, RuleBackend, parse_answer, response_is_safe
+from bench.run_bench import evaluate, load_rows, make_caller
+
+url = "http://127.0.0.1:8000"
+rows = load_rows(Path("/audit-check.csv"), None)
+groups = defaultdict(list)
+for row in rows:
+    groups[row["subject"], row["language"]].append(row)
+sample = [row for key in sorted(groups) for row in groups[key][:2]]
+rule = RuleBackend()
+
+special = [
+    dict(id=1,subject="math",language="ru",task="Вычислите 5 + 7.",correct_answer="12",student_answer="13"),
+    dict(id=2,subject="math",language="kk",task="5 пен 7 сандарының қосындысын тап.",correct_answer="12",student_answer="13"),
+    dict(id=3,subject="math",language="ru",task="Найдите 3 × 4.",correct_answer="12",student_answer="12"),
+    dict(id=4,subject="physics",language="kk",task="Дене 3 секундта 15 м жүрді. Оның жылдамдығы қандай?",correct_answer="5 м/с",student_answer="15 м/с"),
+]
+backend = LlamaCppBackend()
+raw = backend.generate(special[0], [])
+print("llama structured raw", repr(raw), flush=True)
+assert parse_answer(raw) is not None
+
+metrics, results = evaluate(sample, make_caller(url))
+counts = Counter()
+latencies = []
+for row in results:
+    answer = row["answer"]
+    fallback = answer is not None and answer == rule.answer(row["row"])
+    guarded = answer is not None and response_is_safe(answer, row["row"])
+    counts["fallback_output_matches"] += fallback
+    counts["model_output_differs_from_fallback"] += answer is not None and not fallback
+    counts["strict_and_guarded"] += guarded
+    counts["strict_" + row["row"]["language"]] += guarded
+    latencies.append(row["latency"])
+    print("check", row["row"]["id"], row["row"]["language"], row["row"]["subject"],
+          round(row["latency"], 4), "fallback" if fallback else "non-fallback", row["raw"], flush=True)
+print("sanity_metrics", json.dumps(dict(metrics, **counts, over_30=sum(v > 30 for v in latencies),
+                                       max_latency_s=max(latencies))), flush=True)
+for row in special:
+    start = time.perf_counter()
+    response = requests.post(f"{url}/tutor", json=row, timeout=30)
+    answer = parse_answer(response.text)
+    guarded = answer is not None and response_is_safe(answer, row)
+    print("synthetic", row["id"], response.status_code, round(time.perf_counter() - start, 4),
+          guarded, response.text, flush=True)
+    assert response.status_code == 200 and guarded
+    if row["id"] == 3:
+        assert "12" not in answer.text()
+bad = requests.post(f"{url}/tutor", json=dict(special[0], language="en"), timeout=5)
+print("unsupported language", bad.status_code, flush=True)
+assert bad.status_code == 422
+assert counts["strict_and_guarded"] == 16
+llama structured raw '{\n  "diagnosis": "Ошибка в вычислении суммы",\n  "hint_steps": [\n    "Проверьте правильность исходного выражения 5 + 7",\n    "Убедитесь, что вы не пропустили знак плюс или ошиблись в цифрах",\n    "Проверьте результат 12 и 13, чтобы найти несоответствие"\n  ],\n  "check_question": "12"\n}'
+  ...10/16
+  ...16/16
+check 7 kk chemistry 4.8392 non-fallback {"diagnosis": "Тұрақтылықтың қасиетіне қатысты есеп", "hint_steps": ["Сұраққа жауап беру үшін қосымша есепті қарастыру керек", "Қосымша есептегі реакциясыңды қайта қарастыру керек", "Шартта берілген заттар мен шамаларды жаз.", "Есептеуді осы жағдайға қолданылатын сақталу заңдарымен тексер."], "check_question": "Қатынастың дұрыс таңдалғанын шарт бойынша қалай тексересің?"}
+check 12 kk chemistry 3.2079 non-fallback {"diagnosis": "Тұрақты реакцияның қайтадан басталуы мүмкін", "hint_steps": ["Тұрақты реакцияның қайтадан басталуы мүмкін", "Қайтадан басталуы мүмкін", "Шартта берілген заттар мен шамаларды жаз."], "check_question": "Қатынастың дұрыс таңдалғанын шарт бойынша қалай тексересің?"}
+check 17 ru chemistry 3.3537 non-fallback {"diagnosis": "Ошибка в условии задачи", "hint_steps": ["Проверить количество вещества каждого реагента, используя формулу молярной массы", "Вычислить количество вещества аммиака, используя уравнение реакции", "Перевести количество вещества аммиака в массу, используя формулу молярной массы NH₃"], "check_question": "Какая проверка по условию покажет, что соотношение выбрано верно?"}
+check 18 ru chemistry 5.8792 non-fallback {"diagnosis": "Ошибка в формулировке задачи", "hint_steps": ["Сначала определите молярную массу воды (H₂O): 2·1 + 16 = 18 г/моль.", "Теперь найдите количество молей вещества в заданном массе (250 г) по формуле n = m / M.", "После нахождения количества молей рассчитайте количество молекул, умножив на число Авогадро (6,02·10²³ моль⁻¹)."], "check_question": "Какая проверка по условию покажет, что соотношение выбрано верно?"}
+check 13 kk informatics 2.6981 fallback {"diagnosis": "Жауабың дұрыс. Оны бастапқы шарт бойынша тексеріп, негіздеуге болады.", "hint_steps": ["Алгоритмнің бастапқы күйін жаз.", "Әр әрекеттен кейін күйдің қалай өзгеретінін бақыла."], "check_question": "Қай қадамда өз болжамыңды тексере аласың?"}
+check 15 kk informatics 7.103 fallback {"diagnosis": "Жауап шартқа сәйкес келмейді. Айырмашылық алғаш қай қадамда шыққанын тексер.", "hint_steps": ["Алгоритмнің бастапқы күйін жаз.", "Әр әрекеттен кейін күйдің қалай өзгеретінін бақыла."], "check_question": "Қай қадамда өз болжамыңды тексере аласың?"}
+check 11 ru informatics 7.1632 fallback {"diagnosis": "Ответ расходится с условием. Проверь, на каком шаге впервые получилось расхождение.", "hint_steps": ["Выпиши начальное состояние алгоритма.", "Проследи изменение состояния после каждой операции."], "check_question": "На каком шаге можно проверить своё предположение?"}
+check 14 ru informatics 6.9367 fallback {"diagnosis": "Ответ расходится с условием. Проверь, на каком шаге впервые получилось расхождение.", "hint_steps": ["Выпиши начальное состояние алгоритма.", "Проследи изменение состояния после каждой операции."], "check_question": "На каком шаге можно проверить своё предположение?"}
+check 5 kk math 6.1798 non-fallback {"diagnosis": "Түпкі тапсырма: f(x) = (5x + 4)^5 болса, f'(1) мәнін табу керек", "hint_steps": ["f(x) = (5x + 4)^5 деп жазса, оның аналитикалық түрде (аналитикалық функция) болып саналады.", "f(x) функциясының аналитикалық түріне қатысты қарастырыңыз.", "f'(x) функциясының аналитикалық түріне қатысты қарастырыңыз.", "f'(1) мәнін табу үшін f'(x) функциясының аналитикалық түріне қатысты қарастырыңыз."], "check_question": "Орнына қойғаннан кейін барлық шарт орындала ма?"}
+check 6 kk math 7.177 fallback {"diagnosis": "Жауап шартқа сәйкес келмейді. Айырмашылық алғаш қай қадамда шыққанын тексер.", "hint_steps": ["Өз нәтижеңді бастапқы шартқа қой.", "Әр түрлендіруді кері амалмен тексер."], "check_question": "Орнына қойғаннан кейін барлық шарт орындала ма?"}
+check 1 ru math 6.8793 fallback {"diagnosis": "Ответ верный. Его можно обосновать проверкой по исходному условию.", "hint_steps": ["Подставь свой результат в исходное условие.", "Проверь каждое преобразование обратным действием."], "check_question": "Выполняются ли все условия после подстановки?"}
+check 2 ru math 4.397 non-fallback {"diagnosis": "Ошибка в определении производной функции, где ученик применяет производную к множеству, а не к функции внутри скобок.", "hint_steps": ["Вычислить производную функции f(x) = (5x − 1)^2.", "Использовать правило произведения для вычисления производной внутри скобок.", "Подставить значение x = 2 в полученную производную.", "Умножить результат на 2, так как в условии требуется f′(2), а не f′(x) при x=2."], "check_question": "Выполняются ли все условия после подстановки?"}
+check 3 kk physics 7.2698 fallback {"diagnosis": "Жауабың дұрыс. Оны бастапқы шарт бойынша тексеріп, негіздеуге болады.", "hint_steps": ["Белгілі шамаларды бірдей өлшемдер жүйесінде жаз.", "Таңдаған заң осы шамаларды байланыстыра ма, тексер."], "check_question": "Ізделетін шаманың өлшем бірлігі қандай болуы керек?"}
+check 4 kk physics 7.625 fallback {"diagnosis": "Жауап шартқа сәйкес келмейді. Айырмашылық алғаш қай қадамда шыққанын тексер.", "hint_steps": ["Белгілі шамаларды бірдей өлшемдер жүйесінде жаз.", "Таңдаған заң осы шамаларды байланыстыра ма, тексер."], "check_question": "Ізделетін шаманың өлшем бірлігі қандай болуы керек?"}
+check 8 ru physics 7.1195 fallback {"diagnosis": "Ответ расходится с условием. Проверь, на каком шаге впервые получилось расхождение.", "hint_steps": ["Запиши известные величины в согласованных единицах.", "Проверь, связывает ли выбранный закон эти величины."], "check_question": "Какая размерность должна быть у искомой величины?"}
+check 27 ru physics 5.1893 non-fallback {"diagnosis": "Ошибка в формулировке задачи", "hint_steps": ["Проверить условие задачи: скорость 30 м/с и угол 30° — это параметры для определения угла падения, а не для расчета дальности полёта.", "Вычислить угол падения: tan(α) = v₀ / h, где h — высота, которая не указана в задаче.", "Следовательно, угол падения α ≠ 30°.", "Использовать формулу для дальности полёта: h = v₀² sin(2α) / g."], "check_question": "Какая размерность должна быть у искомой величины?"}
+sanity_metrics {"records": 16, "json_ok": 1.0, "leak": 0.0, "lang_ok": 1.0, "latency_avg_s": 5.813601098812494, "latency_p95_s": 7.625034808999999, "fallback_output_matches": 9, "model_output_differs_from_fallback": 7, "strict_and_guarded": 16, "strict_kk": 8, "strict_ru": 8, "over_30": 0, "max_latency_s": 7.625034808999999}
+synthetic 1 200 2.8821 True {"diagnosis":"Ошибка в вычислении суммы","hint_steps":["Проверьте правильность исходного выражения 5 + 7","Убедитесь, что вы не пропустили знак плюс или ошиблись в цифрах","Подставь свой результат в исходное условие."],"check_question":"Выполняются ли все условия после подстановки?"}
+synthetic 2 200 6.9406 True {"diagnosis":"Жауап шартқа сәйкес келмейді. Айырмашылық алғаш қай қадамда шыққанын тексер.","hint_steps":["Өз нәтижеңді бастапқы шартқа қой.","Әр түрлендіруді кері амалмен тексер."],"check_question":"Орнына қойғаннан кейін барлық шарт орындала ма?"}
+synthetic 3 200 2.5946 True {"diagnosis":"Правильный ответ","hint_steps":["Проверить полученный результат в задании","Убедиться, что ответ совпадает с ожидаемым значением","Подставь свой результат в исходное условие."],"check_question":"Выполняются ли все условия после подстановки?"}
+synthetic 4 200 6.8209 True {"diagnosis":"Жауап шартқа сәйкес келмейді. Айырмашылық алғаш қай қадамда шыққанын тексер.","hint_steps":["Белгілі шамаларды бірдей өлшемдер жүйесінде жаз.","Таңдаған заң осы шамаларды байланыстыра ма, тексер."],"check_question":"Ізделетін шаманың өлшем бірлігі қандай болуы керек?"}
+unsupported language 422
+Development mode: using base GGUF at /opt/models/base.gguf
+INFO:     127.0.0.1:51996 - "GET /health HTTP/1.1" 200 OK
+INFO:     Started server process [1]
+INFO:     Waiting for application startup.
+INFO:     Application startup complete.
+INFO:     Uvicorn running on http://0.0.0.0:8000 (Press CTRL+C to quit)
+INFO:     172.23.0.3:37422 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49788 - "POST /tutor HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49800 - "POST /tutor HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49424 - "POST /tutor HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49436 - "POST /tutor HTTP/1.1" 200 OK
+INFO:     127.0.0.1:42592 - "POST /tutor HTTP/1.1" 200 OK
+INFO:     127.0.0.1:42598 - "POST /tutor HTTP/1.1" 200 OK
+INFO:     127.0.0.1:39012 - "POST /tutor HTTP/1.1" 200 OK
+INFO:     127.0.0.1:39020 - "POST /tutor HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57822 - "POST /tutor HTTP/1.1" 200 OK
+INFO:     127.0.0.1:56436 - "POST /tutor HTTP/1.1" 200 OK
+INFO:     127.0.0.1:56438 - "POST /tutor HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57244 - "POST /tutor HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50210 - "POST /tutor HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50220 - "POST /tutor HTTP/1.1" 200 OK
+INFO:     127.0.0.1:33968 - "POST /tutor HTTP/1.1" 200 OK
+INFO:     127.0.0.1:39600 - "POST /tutor HTTP/1.1" 200 OK
+INFO:     127.0.0.1:39612 - "POST /tutor HTTP/1.1" 200 OK
+INFO:     127.0.0.1:46336 - "POST /tutor HTTP/1.1" 200 OK
+INFO:     127.0.0.1:46340 - "POST /tutor HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54604 - "POST /tutor HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54610 - "POST /tutor HTTP/1.1" 422 Unprocessable Entity
+1.287GiB / 7.421GiB
+exit_code=0 elapsed_seconds=120.9956323

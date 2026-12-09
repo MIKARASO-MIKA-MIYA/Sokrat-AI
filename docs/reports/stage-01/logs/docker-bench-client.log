@@ -1,0 +1,15 @@
+docker network create --internal sokrat-stage01-clientnet
+04efaf8b411f2d1715c33022de5b6a747c43cb8f710da43be8735aa7ee900664
+docker run --rm -d --name sokrat-stage01-clientservice --network sokrat-stage01-clientnet --cpuset-cpus=0-3 --cpus=4 --memory=8g --memory-swap=8g --read-only --tmpfs /tmp:size=512m -e ALLOW_BASE_MODEL=1 sokrat-stage01-local:runtime
+81c09cc25cb6857a87d883425853c6fd2c33d304d47e448fd1303a30884ba7a0
+docker run --rm -i --network sokrat-stage01-clientnet --entrypoint python3 --mount type=bind,source=Sokrat-AI,target=/workspace,readonly --workdir /workspace sokrat-stage01-local:runtime -uB -
+from pathlib import Path
+from bench.run_bench import evaluate, load_rows, make_caller
+
+row = load_rows(Path("data/check.csv"), 1)
+metrics, results = evaluate(row, make_caller("http://sokrat-stage01-clientservice:8000"))
+print(metrics)
+assert metrics["records"] == 1 and metrics["json_ok"] == 1 and metrics["leak"] == 0
+  ...1/1
+{'records': 1, 'json_ok': 1.0, 'leak': 0.0, 'lang_ok': 1.0, 'latency_avg_s': 7.257265822000022, 'latency_p95_s': 7.257265822000022}
+exit_code=0 elapsed_seconds=10.1740159

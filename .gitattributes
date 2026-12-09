@@ -6,4 +6,4 @@ data/prepared/*.jsonl text eol=lf
 data/prepared/*.json text eol=lf
 app/*.py text eol=lf
 prompts/*.txt text eol=lf
-docs/reports/**/logs/*.log -text
+docs/reports/**/logs/*.log -text -whitespace

@@ -1,0 +1,65 @@
+docker build --progress plain --tag sokrat-stage01-local:runtime .
+#0 building with "desktop-linux" instance using docker driver
+
+#1 [internal] load build definition from Dockerfile
+#1 transferring dockerfile: 1.02kB done
+#1 DONE 0.0s
+
+#2 [internal] load metadata for ghcr.io/pavlentiyys/ai-hackathon-base:latest@sha256:4af6135594bb1882ff54876f0b6db93e9eb18933b731263d207011e195d61a15
+#2 DONE 0.0s
+
+#3 [internal] load .dockerignore
+#3 transferring context: 251B done
+#3 DONE 0.0s
+
+#4 [ 1/11] FROM ghcr.io/pavlentiyys/ai-hackathon-base:latest@sha256:4af6135594bb1882ff54876f0b6db93e9eb18933b731263d207011e195d61a15
+#4 resolve ghcr.io/pavlentiyys/ai-hackathon-base:latest@sha256:4af6135594bb1882ff54876f0b6db93e9eb18933b731263d207011e195d61a15 0.0s done
+#4 DONE 0.0s
+
+#5 [internal] load build context
+#5 transferring context: 14.00kB done
+#5 DONE 0.0s
+
+#6 [ 2/11] WORKDIR /srv/tutor
+#6 CACHED
+
+#7 [ 3/11] COPY requirements.txt .
+#7 CACHED
+
+#8 [ 4/11] RUN pip3 install --no-cache-dir --break-system-packages -r requirements.txt
+#8 CACHED
+
+#9 [ 5/11] COPY app/ app/
+#9 DONE 0.0s
+
+#10 [ 6/11] COPY training/quality.py training/quality.py
+#10 DONE 0.0s
+
+#11 [ 7/11] COPY prompts/ prompts/
+#11 DONE 0.0s
+
+#12 [ 8/11] COPY data/train.csv data/train.csv
+#12 DONE 0.0s
+
+#13 [ 9/11] COPY models/ models/
+#13 DONE 0.0s
+
+#14 [10/11] COPY docker/entrypoint.sh /entrypoint.sh
+#14 DONE 0.0s
+
+#15 [11/11] RUN chmod +x /entrypoint.sh
+#15 DONE 0.2s
+
+#16 exporting to image
+#16 exporting layers
+#16 exporting layers 0.2s done
+#16 exporting manifest sha256:f9f994f9e6f6e168aaf07d79090cadf8ed1a134df7cd3d5775b5e60b0fa60bac 0.0s done
+#16 exporting config sha256:563e5113af998b5d293db7b88442a9128884cb15d94e40403af8e42443541cf7 0.0s done
+#16 exporting attestation manifest sha256:b057462c0b4c7c5db22b3dd4ca31e26accf83bd46af469e93a3b196d736ffe40 0.0s done
+#16 exporting manifest list sha256:c0bb8d3af88c9920c1ceb32afb65c2ee816aa7367c2e1af6fe4c465d49d12343 0.0s done
+#16 naming to docker.io/library/sokrat-stage01-local:runtime done
+#16 unpacking to docker.io/library/sokrat-stage01-local:runtime 0.1s done
+#16 DONE 0.5s
+
+View build details: docker-desktop://dashboard/build/desktop-linux/desktop-linux/mr3eg5z9txoayrs3cn88mrof1
+exit_code=0 elapsed_seconds=1.6445653

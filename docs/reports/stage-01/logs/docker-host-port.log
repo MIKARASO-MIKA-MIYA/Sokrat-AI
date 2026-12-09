@@ -1,0 +1,4 @@
+docker network create --internal sokrat-stage01-hostcheck
+2001d3fbdcef378e15c80ef8e328260d049ce44d1c00f618927fab8aef91a12e
+docker run --rm -d --name sokrat-stage01-hostcheck --network sokrat-stage01-hostcheck --cpuset-cpus=0-3 --cpus=4 --memory=8g --memory-swap=8g --read-only --tmpfs /tmp:size=512m -p 127.0.0.1::8000 -e ALLOW_BASE_MODEL=1 sokrat-stage01-local:runtime
+6e69d3c9a2452824cb901ec412136ebf4c603ec427ddde341954042f7c4182fc

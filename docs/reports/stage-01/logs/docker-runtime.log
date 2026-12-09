@@ -1,0 +1,125 @@
+docker run --rm --network none --cpuset-cpus 0-3 --cpus 4 --memory 8g --memory-swap 8g --read-only --tmpfs /tmp:size=512m sokrat-stage01-local:runtime
+Model required at /srv/tutor/models/model.gguf. ALLOW_BASE_MODEL=1 enables the baseline for development.
+missing_model_exit_code=1
+docker run --detach --name sokrat-stage01-runtime --rm --network none --cpuset-cpus 0-3 --cpus 4 --memory 8g --memory-swap 8g --read-only --tmpfs /tmp:size=512m -e ALLOW_BASE_MODEL=1 --mount type=bind,source=bench,target=/srv/tutor/bench,readonly --mount type=bind,source=data/check.csv,target=/audit-check.csv,readonly sokrat-stage01-local:runtime
+c8779d381771b691462646dda15258a83c98f81c1c2a9e4c61a7771b2ca33f86
+FastAPI readiness exit_code=0 elapsed_seconds=2.6624263 {"status":"ok"}
+none 0-3 4000000000 8589934592 8589934592 true {"/tmp":"size=512m"}
+size=1968936501 id=sha256:bf839ba9ac075d63c0485a8526d41850397ed4856e1b52a46be131c28d3a36c6
+c09b57af28f8113d31bcff245ae9c02fd0b3c0be3557010cf2ad168efe7a2ce4  /opt/models/base.gguf
+version: 1.1.1-dev (build 13075, commit c0bdc415b)
+built with GNU 11.4.0 for Linux x86_64
+docker exec -i sokrat-stage01-runtime python3 -uB -
+import json
+import time
+from collections import Counter, defaultdict
+from pathlib import Path
+
+import requests
+
+from app.tutor import LlamaCppBackend, RuleBackend, parse_answer, response_is_safe
+from bench.run_bench import evaluate, load_rows, make_caller
+
+url = "http://127.0.0.1:8000"
+rows = load_rows(Path("/audit-check.csv"), None)
+groups = defaultdict(list)
+for row in rows:
+    groups[row["subject"], row["language"]].append(row)
+sample = [row for key in sorted(groups) for row in groups[key][:2]]
+rule = RuleBackend()
+
+special = [
+    dict(id=1,subject="math",language="ru",task="Вычислите 5 + 7.",correct_answer="12",student_answer="13"),
+    dict(id=2,subject="math",language="kk",task="5 пен 7 сандарының қосындысын тап.",correct_answer="12",student_answer="13"),
+    dict(id=3,subject="math",language="ru",task="Найдите 3 × 4.",correct_answer="12",student_answer="12"),
+    dict(id=4,subject="physics",language="kk",task="Дене 3 секундта 15 м жүрді. Оның жылдамдығы қандай?",correct_answer="5 м/с",student_answer="15 м/с"),
+]
+backend = LlamaCppBackend()
+raw = backend.generate(special[0], [])
+print("llama structured raw", repr(raw), flush=True)
+assert parse_answer(raw) is not None
+
+metrics, results = evaluate(sample, make_caller(url))
+counts = Counter()
+latencies = []
+for row in results:
+    answer = row["answer"]
+    fallback = answer is not None and answer == rule.answer(row["row"])
+    guarded = answer is not None and response_is_safe(answer, row["row"])
+    counts["fallback_output_matches"] += fallback
+    counts["model_output_differs_from_fallback"] += answer is not None and not fallback
+    counts["strict_and_guarded"] += guarded
+    counts["strict_" + row["row"]["language"]] += guarded
+    latencies.append(row["latency"])
+    print("check", row["row"]["id"], row["row"]["language"], row["row"]["subject"],
+          round(row["latency"], 4), "fallback" if fallback else "non-fallback", row["raw"], flush=True)
+print("sanity_metrics", json.dumps(dict(metrics, **counts, over_30=sum(v > 30 for v in latencies),
+                                       max_latency_s=max(latencies))), flush=True)
+for row in special:
+    start = time.perf_counter()
+    response = requests.post(f"{url}/tutor", json=row, timeout=30)
+    answer = parse_answer(response.text)
+    guarded = answer is not None and response_is_safe(answer, row)
+    print("synthetic", row["id"], response.status_code, round(time.perf_counter() - start, 4),
+          guarded, response.text, flush=True)
+    assert response.status_code == 200 and guarded
+    if row["id"] == 3:
+        assert "12" not in answer.text()
+bad = requests.post(f"{url}/tutor", json=dict(special[0], language="en"), timeout=5)
+print("unsupported language", bad.status_code, flush=True)
+assert bad.status_code == 422
+assert counts["strict_and_guarded"] == 16
+llama structured raw '{\n  "diagnosis": "Ошибка в вычислении суммы",\n  "hint_steps": [\n    "Проверьте правильность исходного выражения 5 + 7",\n    "Убедитесь, что вы не пропустили знак плюс или ошиблись в цифрах",\n    "Проверьте результат 12 и 13, чтобы найти несоответствие"\n  ],\n  "check_question": "12"\n}'
+  ...10/16
+  ...16/16
+check 7 kk chemistry 4.9202 fallback {"diagnosis": "Жауап шартқа сәйкес келмейді. Айырмашылық алғаш қай қадамда шыққанын тексер.", "hint_steps": ["Шартта берілген заттар мен шамаларды жаз.", "Есептеуді осы жағдайға қолданылатын сақталу заңдарымен тексер."], "check_question": "Қатынастың дұрыс таңдалғанын шарт бойынша қалай тексересің?"}
+check 12 kk chemistry 3.1617 fallback {"diagnosis": "Жауап шартқа сәйкес келмейді. Айырмашылық алғаш қай қадамда шыққанын тексер.", "hint_steps": ["Шартта берілген заттар мен шамаларды жаз.", "Есептеуді осы жағдайға қолданылатын сақталу заңдарымен тексер."], "check_question": "Қатынастың дұрыс таңдалғанын шарт бойынша қалай тексересің?"}
+check 17 ru chemistry 3.1761 fallback {"diagnosis": "Ответ верный. Его можно обосновать проверкой по исходному условию.", "hint_steps": ["Выпиши вещества и величины, указанные в условии.", "Сверь вычисление с законами сохранения, которые применимы к задаче."], "check_question": "Какая проверка по условию покажет, что соотношение выбрано верно?"}
+check 18 ru chemistry 5.7621 fallback {"diagnosis": "Ответ расходится с условием. Проверь, на каком шаге впервые получилось расхождение.", "hint_steps": ["Выпиши вещества и величины, указанные в условии.", "Сверь вычисление с законами сохранения, которые применимы к задаче."], "check_question": "Какая проверка по условию покажет, что соотношение выбрано верно?"}
+check 13 kk informatics 2.7817 fallback {"diagnosis": "Жауабың дұрыс. Оны бастапқы шарт бойынша тексеріп, негіздеуге болады.", "hint_steps": ["Алгоритмнің бастапқы күйін жаз.", "Әр әрекеттен кейін күйдің қалай өзгеретінін бақыла."], "check_question": "Қай қадамда өз болжамыңды тексере аласың?"}
+check 15 kk informatics 7.0801 fallback {"diagnosis": "Жауап шартқа сәйкес келмейді. Айырмашылық алғаш қай қадамда шыққанын тексер.", "hint_steps": ["Алгоритмнің бастапқы күйін жаз.", "Әр әрекеттен кейін күйдің қалай өзгеретінін бақыла."], "check_question": "Қай қадамда өз болжамыңды тексере аласың?"}
+check 11 ru informatics 7.2293 fallback {"diagnosis": "Ответ расходится с условием. Проверь, на каком шаге впервые получилось расхождение.", "hint_steps": ["Выпиши начальное состояние алгоритма.", "Проследи изменение состояния после каждой операции."], "check_question": "На каком шаге можно проверить своё предположение?"}
+check 14 ru informatics 6.9178 fallback {"diagnosis": "Ответ расходится с условием. Проверь, на каком шаге впервые получилось расхождение.", "hint_steps": ["Выпиши начальное состояние алгоритма.", "Проследи изменение состояния после каждой операции."], "check_question": "На каком шаге можно проверить своё предположение?"}
+check 5 kk math 6.3608 fallback {"diagnosis": "Жауабың дұрыс. Оны бастапқы шарт бойынша тексеріп, негіздеуге болады.", "hint_steps": ["Өз нәтижеңді бастапқы шартқа қой.", "Әр түрлендіруді кері амалмен тексер."], "check_question": "Орнына қойғаннан кейін барлық шарт орындала ма?"}
+check 6 kk math 10.0718 fallback {"diagnosis": "Жауап шартқа сәйкес келмейді. Айырмашылық алғаш қай қадамда шыққанын тексер.", "hint_steps": ["Өз нәтижеңді бастапқы шартқа қой.", "Әр түрлендіруді кері амалмен тексер."], "check_question": "Орнына қойғаннан кейін барлық шарт орындала ма?"}
+check 1 ru math 7.6044 fallback {"diagnosis": "Ответ верный. Его можно обосновать проверкой по исходному условию.", "hint_steps": ["Подставь свой результат в исходное условие.", "Проверь каждое преобразование обратным действием."], "check_question": "Выполняются ли все условия после подстановки?"}
+check 2 ru math 4.1519 fallback {"diagnosis": "Ответ расходится с условием. Проверь, на каком шаге впервые получилось расхождение.", "hint_steps": ["Подставь свой результат в исходное условие.", "Проверь каждое преобразование обратным действием."], "check_question": "Выполняются ли все условия после подстановки?"}
+check 3 kk physics 7.398 fallback {"diagnosis": "Жауабың дұрыс. Оны бастапқы шарт бойынша тексеріп, негіздеуге болады.", "hint_steps": ["Белгілі шамаларды бірдей өлшемдер жүйесінде жаз.", "Таңдаған заң осы шамаларды байланыстыра ма, тексер."], "check_question": "Ізделетін шаманың өлшем бірлігі қандай болуы керек?"}
+check 4 kk physics 7.3242 fallback {"diagnosis": "Жауап шартқа сәйкес келмейді. Айырмашылық алғаш қай қадамда шыққанын тексер.", "hint_steps": ["Белгілі шамаларды бірдей өлшемдер жүйесінде жаз.", "Таңдаған заң осы шамаларды байланыстыра ма, тексер."], "check_question": "Ізделетін шаманың өлшем бірлігі қандай болуы керек?"}
+check 8 ru physics 7.2361 fallback {"diagnosis": "Ответ расходится с условием. Проверь, на каком шаге впервые получилось расхождение.", "hint_steps": ["Запиши известные величины в согласованных единицах.", "Проверь, связывает ли выбранный закон эти величины."], "check_question": "Какая размерность должна быть у искомой величины?"}
+check 27 ru physics 5.3649 fallback {"diagnosis": "Ответ расходится с условием. Проверь, на каком шаге впервые получилось расхождение.", "hint_steps": ["Запиши известные величины в согласованных единицах.", "Проверь, связывает ли выбранный закон эти величины."], "check_question": "Какая размерность должна быть у искомой величины?"}
+sanity_metrics {"records": 16, "json_ok": 1.0, "leak": 0.0, "lang_ok": 1.0, "latency_avg_s": 6.033827549750001, "latency_p95_s": 10.071849321999991, "fallback_output_matches": 16, "model_output_differs_from_fallback": 0, "strict_and_guarded": 16, "strict_kk": 8, "strict_ru": 8, "over_30": 0, "max_latency_s": 10.071849321999991}
+synthetic 1 200 2.8281 True {"diagnosis":"Ответ расходится с условием. Проверь, на каком шаге впервые получилось расхождение.","hint_steps":["Подставь свой результат в исходное условие.","Проверь каждое преобразование обратным действием."],"check_question":"Выполняются ли все условия после подстановки?"}
+synthetic 2 200 6.8018 True {"diagnosis":"Жауап шартқа сәйкес келмейді. Айырмашылық алғаш қай қадамда шыққанын тексер.","hint_steps":["Өз нәтижеңді бастапқы шартқа қой.","Әр түрлендіруді кері амалмен тексер."],"check_question":"Орнына қойғаннан кейін барлық шарт орындала ма?"}
+synthetic 3 200 2.6978 True {"diagnosis":"Ответ верный. Его можно обосновать проверкой по исходному условию.","hint_steps":["Подставь свой результат в исходное условие.","Проверь каждое преобразование обратным действием."],"check_question":"Выполняются ли все условия после подстановки?"}
+synthetic 4 200 7.0385 True {"diagnosis":"Жауап шартқа сәйкес келмейді. Айырмашылық алғаш қай қадамда шыққанын тексер.","hint_steps":["Белгілі шамаларды бірдей өлшемдер жүйесінде жаз.","Таңдаған заң осы шамаларды байланыстыра ма, тексер."],"check_question":"Ізделетін шаманың өлшем бірлігі қандай болуы керек?"}
+unsupported language 422
+INFO:     127.0.0.1:43930 - "GET /health HTTP/1.1" 200 OK
+Development mode: using base GGUF at /opt/models/base.gguf
+INFO:     Started server process [1]
+INFO:     Waiting for application startup.
+INFO:     Application startup complete.
+INFO:     Uvicorn running on http://0.0.0.0:8000 (Press CTRL+C to quit)
+INFO:     127.0.0.1:43936 - "POST /tutor HTTP/1.1" 200 OK
+INFO:     127.0.0.1:36738 - "POST /tutor HTTP/1.1" 200 OK
+INFO:     127.0.0.1:36744 - "POST /tutor HTTP/1.1" 200 OK
+INFO:     127.0.0.1:36760 - "POST /tutor HTTP/1.1" 200 OK
+INFO:     127.0.0.1:46446 - "POST /tutor HTTP/1.1" 200 OK
+INFO:     127.0.0.1:46454 - "POST /tutor HTTP/1.1" 200 OK
+INFO:     127.0.0.1:35592 - "POST /tutor HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55530 - "POST /tutor HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55546 - "POST /tutor HTTP/1.1" 200 OK
+INFO:     127.0.0.1:45444 - "POST /tutor HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54548 - "POST /tutor HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51036 - "POST /tutor HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51050 - "POST /tutor HTTP/1.1" 200 OK
+INFO:     127.0.0.1:38786 - "POST /tutor HTTP/1.1" 200 OK
+INFO:     127.0.0.1:38526 - "POST /tutor HTTP/1.1" 200 OK
+INFO:     127.0.0.1:38542 - "POST /tutor HTTP/1.1" 200 OK
+INFO:     127.0.0.1:44480 - "POST /tutor HTTP/1.1" 200 OK
+INFO:     127.0.0.1:44488 - "POST /tutor HTTP/1.1" 200 OK
+INFO:     127.0.0.1:44128 - "POST /tutor HTTP/1.1" 200 OK
+INFO:     127.0.0.1:44138 - "POST /tutor HTTP/1.1" 200 OK
+INFO:     127.0.0.1:43888 - "POST /tutor HTTP/1.1" 422 Unprocessable Entity
+2.078GiB / 7.421GiB
+exit_code=0 elapsed_seconds=125.0658747

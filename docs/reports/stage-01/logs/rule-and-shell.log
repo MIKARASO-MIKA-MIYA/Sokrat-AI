@@ -1,0 +1,27 @@
+bash -n docker/entrypoint.sh
+bash_exit_code=0
+python -uB - via stdin
+from pathlib import Path
+from bench.run_bench import evaluate, load_rows
+from app.tutor import Tutor, response_is_safe
+
+tutor = Tutor("rule")
+rows = load_rows(Path("data/check.csv"), None)
+metrics, results = evaluate(rows, tutor.answer)
+validated = sum(r["answer"] is not None and response_is_safe(r["answer"], r["row"]) for r in results)
+print(metrics)
+print("contract_and_guard_pass", validated)
+assert len(results) == 100 and validated == 100
+  ...10/100
+  ...20/100
+  ...30/100
+  ...40/100
+  ...50/100
+  ...60/100
+  ...70/100
+  ...80/100
+  ...90/100
+  ...100/100
+{'records': 100, 'json_ok': 1.0, 'leak': 0.0, 'lang_ok': 1.0, 'latency_avg_s': 0.00045475199352949856, 'latency_p95_s': 0.0007643999997526407}
+contract_and_guard_pass 100
+python_exit_code=0 elapsed_seconds=0.496198
