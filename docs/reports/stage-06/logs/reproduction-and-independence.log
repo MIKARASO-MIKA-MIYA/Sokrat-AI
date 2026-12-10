@@ -1,0 +1,13 @@
+training_source_in_history_exit=0
+notebook_dependencies_diff_exit=0
+78c56b2e2f4c14b0e365da3a253f0d135a17a6a0 HEAD
+78c56b2e2f4c14b0e365da3a253f0d135a17a6a0 refs/heads/stage-01/runtime
+models/.gitkeep
+
+Name                     Length
+----                     ------
+Qwen3.5-0.8B-LICENSE.txt  11544
+exact_normalized_overlap_train=0
+exact_normalized_overlap_check=0
+overlap_check_exit=0
+

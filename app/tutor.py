@@ -8,7 +8,7 @@ import re
 from dataclasses import dataclass, field
 from pathlib import Path
 
-from app.leak import leaks_answer, names_small_integer
+from app.leak import leaks_answer, names_asymptotic_answer, names_small_integer
 from app.retrieval import ExampleIndex
 from training.quality import (CONFIRMATION, FIELDS, TARGET_FIELDS, folded, has_bad_unicode, has_language,
                               leak_reasons, same_answer, target_errors)
@@ -143,7 +143,7 @@ def response_leaks(answer: TutorAnswer, row: dict) -> bool:
     correct, task = row["correct_answer"], row["task"]
     text = answer.text()
     return bool(leak_reasons(answer.to_dict(), correct, task) or leaks_answer(text, correct, task)
-                or names_small_integer(text, correct))
+                or names_small_integer(text, correct) or names_asymptotic_answer(text, correct))
 
 
 def has_unexpected_han(text: str, task: str) -> bool:

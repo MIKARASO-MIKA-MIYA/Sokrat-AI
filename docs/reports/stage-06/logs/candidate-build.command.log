@@ -1,0 +1,4 @@
+docker buildx build --platform linux/amd64 --network none --progress plain --load --tag sokrat-stage06:quality .
+1376804E14EDA059FB563AADF98FAC86BE5B59215E1EEC44E4DD5BDABFA14390 retrieval.py
+04FEBCA8A4071A5309880CCDCAD36AF83405B8263F4BB4310ACF5A345AE781B9 holdout.json
+exit=0 elapsed_s=46.8876644

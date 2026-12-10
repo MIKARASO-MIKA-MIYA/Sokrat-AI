@@ -116,6 +116,17 @@ class TutorTests(unittest.TestCase):
         self.assertEqual(result.hint_steps, SAFE["hint_steps"])
         self.assertNotIn("12", result.text())
 
+    def test_guard_repairs_only_field_with_equivalent_complexity(self):
+        tutor = Tutor("rule")
+        row = dict(REQUEST, subject="informatics", correct_answer="O(n^3)", student_answer="O(n^2)")
+        generated = dict(SAFE, check_question="Искомая сложность — O(k³)?")
+        with patch.object(tutor.backend, "generate", return_value=json.dumps(generated)):
+            result, _ = tutor.answer(row)
+        self.assertIsNotNone(result)
+        self.assertNotIn("O(k³)", result.text())
+        self.assertEqual(result.diagnosis, SAFE["diagnosis"])
+        self.assertEqual(result.hint_steps, SAFE["hint_steps"])
+
     def test_generation_error_returns_fallback(self):
         tutor = Tutor("rule")
         with patch.object(tutor.backend, "generate", side_effect=GenerationError("timeout")):

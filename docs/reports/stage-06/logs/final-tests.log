@@ -1,0 +1,56 @@
+test_leaves_other_orders_and_unresolved_multivariate_forms (test_context_validation.AsymptoticDisclosureTests.test_leaves_other_orders_and_unresolved_multivariate_forms) ... ok
+test_recognizes_variable_renaming_in_multiple_asymptotic_forms (test_context_validation.AsymptoticDisclosureTests.test_recognizes_variable_renaming_in_multiple_asymptotic_forms) ... ok
+test_distinguishes_operator_families (test_context_validation.ContextValidationTests.test_distinguishes_operator_families) ... ok
+test_distinguishes_scales_in_shared_quantities (test_context_validation.ContextValidationTests.test_distinguishes_scales_in_shared_quantities) ... ok
+test_rejects_leak_and_repeated_question (test_context_validation.ContextValidationTests.test_rejects_leak_and_repeated_question) ... ok
+test_all_examples_validate_with_exact_keys (test_data.DataTests.test_all_examples_validate_with_exact_keys) ... ok
+test_duplicate_conflicting_answer_is_detected (test_data.DataTests.test_duplicate_conflicting_answer_is_detected) ... ok
+test_generation_is_deterministic (test_data.DataTests.test_generation_is_deterministic) ... ok
+test_jsonl_rejects_duplicate_keys_and_blank_rows (test_data.DataTests.test_jsonl_rejects_duplicate_keys_and_blank_rows) ... ok
+test_no_topic_or_numeric_template_overlap (test_data.DataTests.test_no_topic_or_numeric_template_overlap) ... ok
+test_non_evidenced_method_claim_rejected (test_data.DataTests.test_non_evidenced_method_claim_rejected) ... ok
+test_original_files_match_audit_01 (test_data.DataTests.test_original_files_match_audit_01) ... ok
+test_quarantines_an_ambiguous_chemistry_condition (test_data.DataTests.test_quarantines_an_ambiguous_chemistry_condition) ... ok
+test_reference_formulas_and_kazakh_text_are_preserved (test_data.DataTests.test_reference_formulas_and_kazakh_text_are_preserved) ... ok
+test_schema_rejects_extra_input_fields_and_empty_target (test_data.DataTests.test_schema_rejects_extra_input_fields_and_empty_target) ... ok
+test_padding_and_rejecting_truncation (test_data.LossTests.test_padding_and_rejecting_truncation) ... ok
+test_supervises_only_assistant_json_and_end_of_turn (test_data.LossTests.test_supervises_only_assistant_json_and_end_of_turn) ... ok
+test_direct_and_indirect_leaks (test_data.QualityTests.test_direct_and_indirect_leaks) ... ok
+test_grouping_keeps_near_variants_and_translations_together (test_data.QualityTests.test_grouping_keeps_near_variants_and_translations_together) ... ok
+test_language_marker_and_unicode (test_data.QualityTests.test_language_marker_and_unicode) ... ok
+test_pipe_within_math_is_literal (test_data.QualityTests.test_pipe_within_math_is_literal) ... ok
+test_repaired_loop_formula_and_palette_question (test_data.QualityTests.test_repaired_loop_formula_and_palette_question) ... ok
+test_low_relevance_preserves_original_prompt (test_retrieval.ExampleIndexTests.test_low_relevance_preserves_original_prompt) ... ok
+test_match_is_same_language_subject_and_status_with_distinct_task (test_retrieval.ExampleIndexTests.test_match_is_same_language_subject_and_status_with_distinct_task) ... ok
+test_missing_examples_allow_zero_shot (test_retrieval.ExampleIndexTests.test_missing_examples_allow_zero_shot) ... ok
+test_generation_requests_schema_and_bounds_timeout (test_runtime.LlamaBackendTests.test_generation_requests_schema_and_bounds_timeout) ... ok
+test_upstream_timeout_and_unavailable_health (test_runtime.LlamaBackendTests.test_upstream_timeout_and_unavailable_health) ... ok
+test_inference_prompt_matches_supervised_format (test_runtime.ParserTests.test_inference_prompt_matches_supervised_format) ... ok
+test_rejects_invalid_shapes_without_coercion (test_runtime.ParserTests.test_rejects_invalid_shapes_without_coercion) ... ok
+test_correct_student_is_confirmed_even_if_model_claims_an_error (test_runtime.TutorTests.test_correct_student_is_confirmed_even_if_model_claims_an_error) ... ok
+test_generation_error_returns_fallback (test_runtime.TutorTests.test_generation_error_returns_fallback) ... ok
+test_guard_recognizes_ru_and_kk_small_integer_results (test_runtime.TutorTests.test_guard_recognizes_ru_and_kk_small_integer_results) ... ok
+test_guard_repairs_only_field_with_equivalent_complexity (test_runtime.TutorTests.test_guard_repairs_only_field_with_equivalent_complexity) ... ok
+test_keeps_safe_fields_when_another_field_discloses_the_answer (test_runtime.TutorTests.test_keeps_safe_fields_when_another_field_discloses_the_answer) ... ok
+test_repairs_unexpected_han_only_in_affected_field (test_runtime.TutorTests.test_repairs_unexpected_han_only_in_affected_field) ... ok
+test_replaces_unsafe_or_incomplete_generation (test_runtime.TutorTests.test_replaces_unsafe_or_incomplete_generation) ... ok
+test_retains_han_names_already_in_task (test_runtime.TutorTests.test_retains_han_names_already_in_task) ... ok
+test_valid_model_answer_passes_through (test_runtime.TutorTests.test_valid_model_answer_passes_through) ... ok
+test_validates_input_and_propagates_readiness (test_runtime.TutorTests.test_validates_input_and_propagates_readiness) ... ok
+test_ddp_batch_and_validation_checkpoint (test_training.ConfigurationTests.test_ddp_batch_and_validation_checkpoint) ... ok
+test_every_notebook_code_cell_compiles_without_preset_outputs (test_training.ConfigurationTests.test_every_notebook_code_cell_compiles_without_preset_outputs) ... ok
+test_llama_source_and_exports_are_pinned (test_training.ConfigurationTests.test_llama_source_and_exports_are_pinned) ... ok
+test_non_finite_metrics_and_overfitting (test_training.ConfigurationTests.test_non_finite_metrics_and_overfitting) ... ok
+test_one_step_smoke_has_a_nonzero_learning_rate (test_training.ConfigurationTests.test_one_step_smoke_has_a_nonzero_learning_rate) ... ok
+test_only_pinned_prepared_splits_are_loaded (test_training.ConfigurationTests.test_only_pinned_prepared_splits_are_loaded) ... ok
+test_leak_and_encoding_also_reported_on_malformed_output (test_training.GenerationTests.test_leak_and_encoding_also_reported_on_malformed_output) ... ok
+test_repetition_and_regressions_by_language (test_training.GenerationTests.test_repetition_and_regressions_by_language) ... ok
+test_strict_json_and_language (test_training.GenerationTests.test_strict_json_and_language) ... ok
+test_validation_sample_is_paired_and_balanced (test_training.GenerationTests.test_validation_sample_is_paired_and_balanced) ... ok
+test_adapter_suffix_cannot_expand_into_vision (test_training.TensorTests.test_adapter_suffix_cannot_expand_into_vision) ... ok
+test_collator_preserves_neg_100_and_masks_right_padding (test_training.TensorTests.test_collator_preserves_neg_100_and_masks_right_padding) ... ok
+
+----------------------------------------------------------------------
+Ran 51 tests in 12.109s
+
+OK

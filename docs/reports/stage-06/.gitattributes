@@ -1,0 +1,2 @@
+holdout.json -text whitespace=cr-at-eol
+model.sha256 text eol=lf

@@ -1,0 +1,72 @@
+#0 building with "desktop-linux" instance using docker driver
+
+#1 [internal] load build definition from Dockerfile
+#1 transferring dockerfile: 1.08kB 0.0s done
+#1 DONE 0.0s
+
+#2 [internal] load metadata for ghcr.io/pavlentiyys/ai-hackathon-base:latest@sha256:5e01116020e73c71cf9f2e17ce545cc24e8a840ff8b5e168bd5adf469ab0a11d
+#2 DONE 1.7s
+
+#3 [internal] load .dockerignore
+#3 transferring context: 329B done
+#3 DONE 0.0s
+
+#4 [internal] load build context
+#4 DONE 0.0s
+
+#5 [ 1/12] FROM ghcr.io/pavlentiyys/ai-hackathon-base:latest@sha256:5e01116020e73c71cf9f2e17ce545cc24e8a840ff8b5e168bd5adf469ab0a11d
+#5 resolve ghcr.io/pavlentiyys/ai-hackathon-base:latest@sha256:5e01116020e73c71cf9f2e17ce545cc24e8a840ff8b5e168bd5adf469ab0a11d
+#5 resolve ghcr.io/pavlentiyys/ai-hackathon-base:latest@sha256:5e01116020e73c71cf9f2e17ce545cc24e8a840ff8b5e168bd5adf469ab0a11d 0.5s done
+#5 DONE 0.5s
+
+#4 [internal] load build context
+#4 transferring context: 5.54kB done
+#4 DONE 0.0s
+
+#6 [ 2/12] WORKDIR /srv/tutor
+#6 CACHED
+
+#7 [ 3/12] COPY requirements.txt .
+#7 CACHED
+
+#8 [ 4/12] RUN pip3 install --no-cache-dir --break-system-packages -r requirements.txt
+#8 CACHED
+
+#9 [ 5/12] COPY app/ app/
+#9 DONE 0.0s
+
+#10 [ 6/12] COPY training/quality.py training/quality.py
+#10 DONE 0.0s
+
+#11 [ 7/12] COPY prompts/ prompts/
+#11 DONE 0.1s
+
+#12 [ 8/12] COPY data/train.csv data/train.csv
+#12 DONE 0.1s
+
+#13 [ 9/12] COPY data/prepared/train.jsonl data/prepared/train.jsonl
+#13 DONE 0.1s
+
+#14 [10/12] COPY models/ models/
+#14 DONE 1.9s
+
+#15 [11/12] COPY docker/entrypoint.sh /entrypoint.sh
+#15 DONE 0.0s
+
+#16 [12/12] RUN chmod +x /entrypoint.sh
+#16 DONE 0.2s
+
+#17 exporting to image
+#17 exporting layers
+#17 exporting layers 35.4s done
+#17 exporting manifest sha256:e75501333a0d21e6ad3c9c40a55b8d19780c5dfac7f6e1e7d051e3603b02880b 0.0s done
+#17 exporting config sha256:08e5b86881885064498777c25354fbf3800ec5c2b23cc7bea8bc765332f07b04 0.0s done
+#17 exporting attestation manifest sha256:4f8264a4e51c91188f69b61b38067bc3bc23360341d277bcb163728c3ab65e70 0.0s done
+#17 exporting manifest list sha256:4abdd4e5bf6e09a4f4cf3cbf66969138a28773712a96e460a4ebb04019ef5fe3 0.0s done
+#17 naming to docker.io/library/sokrat-stage06:quality
+#17 naming to docker.io/library/sokrat-stage06:quality done
+#17 unpacking to docker.io/library/sokrat-stage06:quality
+#17 unpacking to docker.io/library/sokrat-stage06:quality 5.5s done
+#17 DONE 41.2s
+
+View build details: docker-desktop://dashboard/build/desktop-linux/desktop-linux/n097sx3iusamxs4hacwa7kw5n

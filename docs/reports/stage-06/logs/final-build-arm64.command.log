@@ -1,0 +1,3 @@
+docker buildx build --platform linux/arm64 --network none --progress plain --load --tag sokrat-stage06:final-arm64 .
+exit=0 elapsed_s=61.999853
+linux arm64 1646431697 sha256:bb572f24d81f1850a531b449c842702f8d428cd64df51be742dc03269e332552

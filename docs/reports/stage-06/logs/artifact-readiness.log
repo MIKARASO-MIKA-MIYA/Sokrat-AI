@@ -1,0 +1,24 @@
+repo_http=200 private=True default_branch=main
+releases_http=200 count=0
+E6CCC8D2E5AB56149AC700401042444F59B04A973CE48DB4163EEFBD48FAC952 model.gguf
+3DA992045720D6BD96D70CADE26BA57C87A4E2DC54F3D01B6FE6DC7A2FA99FA2 export_manifest.json
+6E1270A0E1127E2C64EDB2A8B5695CBA2F5188ECAE58F9513CE94B2740BBFC4A train_model.ipynb
+3DA9D3F1A6A163E329578481945DF46403A281A016DC60B7ADCCB1B48EF89E1B LICENSE
+source=78c56b2e2f4c14b0e365da3a253f0d135a17a6a0 base_revision=2fc06364715b967f1860aea9cf38778875588b17 best_checkpoint=checkpoint-103 q8_manifest_sha256=e6ccc8d2e5ab56149ac700401042444f59b04a973ce48db4163eefbd48fac952
+kaggle_checkpoint_path=/kaggle/working/qwen35-sft-20261210-121643-691825/train/checkpoints/checkpoint-103
+MIT License
+
+Copyright (c) 2026 AI Hackathon organizers
+
+LICENSE
+docs/banner/fonts/OFL-LICENSE.txt
+24:        "TEAM_REPO_URL = os.environ.get(\"TEAM_REPO_URL\", \"\")     # HTTPS URL или /kaggle/input/.../team.bundle\n",
+25:        "TEAM_REPO_COMMIT = os.environ.get(\"TEAM_REPO_COMMIT\", \"\")  # Полный SHA коммита с training/ и data/prepared/\n",
+27:        "if not re.fullmatch(r\"[0-9a-fA-F]{40}\", TEAM_REPO_COMMIT):\n",
+28:        "    raise ValueError(\"Set TEAM_REPO_COMMIT to the exact 40-character commit SHA.\")\n",
+29:        "if TEAM_REPO_URL.startswith(\"/kaggle/input/\"):\n",
+30:        "    bundle = Path(TEAM_REPO_URL).resolve()\n",
+34:        "    remote = urlsplit(TEAM_REPO_URL)\n",
+74:        "run(\"git\", \"clone\", \"--no-checkout\", \"--\", TEAM_REPO_URL, REPO)\n",
+75:        "run(\"git\", \"-C\", REPO, \"checkout\", \"--detach\", TEAM_REPO_COMMIT)\n",
+77:        "if actual_commit != TEAM_REPO_COMMIT.lower():\n",

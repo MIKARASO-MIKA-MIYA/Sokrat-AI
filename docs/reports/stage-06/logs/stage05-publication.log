@@ -1,0 +1,72 @@
+[stage-05/quality 9b151ff] Preserve Stage 05 experimental quality candidate (REWORK)
+ 69 files changed, 3820 insertions(+), 464 deletions(-)
+ create mode 100644 app/retrieval.py
+ create mode 100644 docs/reports/stage-05/SUMMARY.md
+ create mode 100644 docs/reports/stage-05/acceptance-scores.csv
+ create mode 100644 docs/reports/stage-05/concepts_experiment.py
+ create mode 100644 docs/reports/stage-05/development-scores.csv
+ create mode 100644 docs/reports/stage-05/development.json
+ create mode 100644 docs/reports/stage-05/experiment.py
+ create mode 100644 docs/reports/stage-05/logs/acceptance-after.jsonl
+ create mode 100644 docs/reports/stage-05/logs/acceptance-after.stderr.log
+ create mode 100644 docs/reports/stage-05/logs/acceptance-analysis.log
+ create mode 100644 docs/reports/stage-05/logs/acceptance-command.log
+ create mode 100644 docs/reports/stage-05/logs/acceptance.docker.log
+ create mode 100644 docs/reports/stage-05/logs/arm64-build.log
+ create mode 100644 docs/reports/stage-05/logs/arm64-command.log
+ create mode 100644 docs/reports/stage-05/logs/conservative.docker.log
+ create mode 100644 docs/reports/stage-05/logs/dev-before.jsonl
+ create mode 100644 docs/reports/stage-05/logs/dev-before.stderr.log
+ create mode 100644 docs/reports/stage-05/logs/dev-conservative.jsonl
+ create mode 100644 docs/reports/stage-05/logs/dev-conservative.stderr.log
+ create mode 100644 docs/reports/stage-05/logs/dev-grounded.jsonl
+ create mode 100644 docs/reports/stage-05/logs/dev-grounded.stderr.log
+ create mode 100644 docs/reports/stage-05/logs/dev-guide.jsonl
+ create mode 100644 docs/reports/stage-05/logs/dev-guide.stderr.log
+ create mode 100644 docs/reports/stage-05/logs/dev-retrieval.jsonl
+ create mode 100644 docs/reports/stage-05/logs/dev-retrieval.stderr.log
+ create mode 100644 docs/reports/stage-05/logs/development-commands.log
+ create mode 100644 docs/reports/stage-05/logs/development-docker.log
+ create mode 100644 docs/reports/stage-05/logs/docker-build.log
+ create mode 100644 docs/reports/stage-05/logs/final-acceptance.docker.log
+ create mode 100644 docs/reports/stage-05/logs/final-acceptance.jsonl
+ create mode 100644 docs/reports/stage-05/logs/final-acceptance.stderr.log
+ create mode 100644 docs/reports/stage-05/logs/final-command.log
+ create mode 100644 docs/reports/stage-05/logs/final-official.docker.log
+ create mode 100644 docs/reports/stage-05/logs/git-preflight.log
+ create mode 100644 docs/reports/stage-05/logs/grounded-command.log
+ create mode 100644 docs/reports/stage-05/logs/grounded-docker.log
+ create mode 100644 docs/reports/stage-05/logs/guard-initial-docker-build.log
+ create mode 100644 docs/reports/stage-05/logs/guard-initial-final-acceptance-command.log
+ create mode 100644 docs/reports/stage-05/logs/guard-initial-final-acceptance.docker.log
+ create mode 100644 docs/reports/stage-05/logs/guard-initial-final-acceptance.jsonl
+ create mode 100644 docs/reports/stage-05/logs/guard-initial-final-acceptance.stderr.log
+ create mode 100644 docs/reports/stage-05/logs/guard-replay.log
+ create mode 100644 docs/reports/stage-05/logs/guard-replay.stderr.log
+ create mode 100644 docs/reports/stage-05/logs/guard-tests.log
+ create mode 100644 docs/reports/stage-05/logs/live-template.log
+ create mode 100644 docs/reports/stage-05/logs/official-analysis.log
+ create mode 100644 docs/reports/stage-05/logs/official-analysis.stderr.log
+ create mode 100644 docs/reports/stage-05/logs/official-bench.log
+ create mode 100644 docs/reports/stage-05/logs/official-cgroup.log
+ create mode 100644 docs/reports/stage-05/logs/official-results.json
+ create mode 100644 docs/reports/stage-05/logs/peft-install-retry.log
+ create mode 100644 docs/reports/stage-05/logs/peft-install.log
+ create mode 100644 docs/reports/stage-05/logs/requirements-and-alignment.log
+ create mode 100644 docs/reports/stage-05/logs/torch-command.log
+ create mode 100644 docs/reports/stage-05/logs/torch-import.log
+ create mode 100644 docs/reports/stage-05/logs/torch-install-nodeps.log
+ create mode 100644 docs/reports/stage-05/logs/torch-install.log
+ create mode 100644 docs/reports/stage-05/logs/unittest-command.log
+ create mode 100644 docs/reports/stage-05/logs/unittest-final-command.log
+ create mode 100644 docs/reports/stage-05/logs/unittest-final.log
+ create mode 100644 docs/reports/stage-05/logs/unittest.log
+ create mode 100644 tests/test_retrieval.py
+stage05_sha=9b151ff2285277c88f85fc47d5b84841b31ee91d
+branch 'stage-05/quality' set up to track 'origin/stage-05/quality'.
+stage05_verified_remote=9b151ff2285277c88f85fc47d5b84841b31ee91d	refs/heads/stage-05/quality
+## stage-06/release-readiness
+?? docs/reports/model-integration/
+?? docs/reports/stage-00.1/
+?? docs/reports/stage-06/
+?? reports/

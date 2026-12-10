@@ -91,3 +91,31 @@ def names_small_integer(output_text: str, correct_answer: str) -> bool:
     index = int(number)
     names = "|".join(re.escape(words[index]) for words in (_SPOKEN_RU, _SPOKEN_KK))
     return re.search(rf"{_SPOKEN_RESULT}(?:{names})(?!\w)", normalize(output_text)) is not None
+
+
+_COMPLEXITY = re.compile(r"(?<!\w)([oθω])\s*\(([^()\n]*(?:\([^()\n]*\)[^()\n]*)*)\)")
+_COMPLEXITY_TOKEN = re.compile(r"[a-z][a-z0-9_]*|\d+|[+\-*/^!().]")
+_EXPONENT = str.maketrans("⁰¹²³⁴⁵⁶⁷⁸⁹", "0123456789")
+_LOG_NAMES = {"log", "lg", "ln"}
+
+
+def _complexity_key(notation: str, expression: str) -> tuple[str, tuple[str, ...]] | None:
+    expression = re.sub(r"[⁰¹²³⁴⁵⁶⁷⁸⁹]+", lambda exponent: "^" + exponent[0].translate(_EXPONENT),
+                        expression)
+    expression = re.sub(r"\b(log|ln|lg)\s*\(\s*([a-z][a-z0-9_]*)\s*\)", r"\1 \2", expression)
+    tokens = _COMPLEXITY_TOKEN.findall(expression)
+    if "".join(tokens) != re.sub(r"\s+", "", expression):
+        return None
+    variables = {token for token in tokens if token[0].isalpha() and token not in _LOG_NAMES}
+    if len(variables) != 1:
+        return None
+    variable, = variables
+    return notation, tuple("var" if token == variable else token for token in tokens)
+
+
+def names_asymptotic_answer(output_text: str, correct_answer: str) -> bool:
+    answer = _COMPLEXITY.fullmatch(normalize(correct_answer))
+    if not answer or (key := _complexity_key(*answer.groups())) is None:
+        return False
+    return any(_complexity_key(*match.groups()) == key
+               for match in _COMPLEXITY.finditer(normalize(output_text)))

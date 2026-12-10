@@ -1,0 +1,4 @@
+docker run --pull=never -d --name sokrat06-holdout-stage05 --platform linux/amd64 --network none --cpus 4 --memory 8g --memory-swap 8g --read-only --tmpfs /tmp:size=512m -e LLAMA_URL=http://127.0.0.1:8082 -e PYTHONUNBUFFERED=1 --mount type=bind,source=D:\Projects\Sokrat-AI,target=/audit,readonly sokrat-stage05:final
+sha256:8e59044970bd8005564e10df2c6d4505beb515e4042eec4b9d359df13d8ad815 none 4000000000 8589934592 2026-12-10T15:47:39.140671685Z
+docker exec -e PYTHONPATH=/srv/tutor -e EVAL_SET=holdout.json sokrat06-holdout-stage05 python3 -uB /audit/docs/reports/stage-06/evaluate.py
+exit=0 wall_s=177.3237941

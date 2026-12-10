@@ -1,0 +1,11 @@
+docker run --pull=never -d --name sokrat06-release-official --platform linux/amd64 --network none --cpus 4 --memory 8g --memory-swap 8g --read-only --tmpfs /tmp:size=512m -e TZ=Asia/Almaty --mount type=bind,source=D:\Projects\Sokrat-AI,target=/audit sokrat-stage06:final-amd64
+sha256:1d725b0d479e5d7e3dc9ddbbd99b04bfe125c30cfa0bb6159018dcd316a8528b none 4000000000 8589934592 2026-12-10T16:02:02.377998533Z
+data/prepared/train.jsonl
+data/train.csv
+models/.gitkeep
+models/model.gguf
+e6ccc8d2e5ab56149ac700401042444f59b04a973ce48db4163eefbd48fac952  models/model.gguf
+6bf91665c8a74a997611d8c36fa98cedd95a637fd11b84eb4f30f5f19d23ddcc  data/prepared/train.jsonl
+health=200 after_exec_s= 1.0283751369997844
+docker exec -w /audit sokrat06-release-official python3 -uB -m bench.run_bench --csv data/check.csv --url http://127.0.0.1:8000 --out docs/reports/stage-06/logs/official-results.json
+exit=0 bench_wall_s=638.6664357

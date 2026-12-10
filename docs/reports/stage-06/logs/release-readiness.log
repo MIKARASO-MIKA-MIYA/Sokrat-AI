@@ -1,0 +1,7 @@
+official_head=b15d0b3abdc5cfc5468e3e12d91473f72b157c9c
+docs/TZ.md status=200 local_text_identical=False
+docs/POLOZHENIE.md status=200 local_text_identical=False
+README.md status=200 local_text_identical=False
+bench/run_bench.py status=200 local_text_identical=True
+bench/report.py status=200 local_text_identical=True
+data/check.csv status=200 local_text_identical=True

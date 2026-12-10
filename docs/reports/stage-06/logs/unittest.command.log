@@ -1,0 +1,2 @@
+python3 -uB -m unittest discover -s tests -v in Stage 05 CPU test environment with pinned PyTorch and PEFT
+exit=0 elapsed_s=22.5454049
