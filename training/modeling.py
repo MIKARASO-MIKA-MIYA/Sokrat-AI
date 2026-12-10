@@ -75,7 +75,7 @@ def attach_lora(model, config: dict):
                      "target_modules": targets, "visual_parameters_trainable": 0}
 
 
-def load_adapter(model, config: dict, adapter_dir: Path):
+def load_adapter(model, config: dict, adapter_dir: Path, *, trainable: bool = False):
     from peft import PeftConfig, PeftModel
     from safetensors import safe_open
 
@@ -97,4 +97,4 @@ def load_adapter(model, config: dict, adapter_dir: Path):
     with safe_open(weights, framework="pt", device="cpu") as handle:
         if set(handle.keys()) != expected:
             raise ValueError("Adapter tensors do not correspond exactly to the validated text targets")
-    return PeftModel.from_pretrained(model, str(adapter_dir), local_files_only=True, is_trainable=False)
+    return PeftModel.from_pretrained(model, str(adapter_dir), local_files_only=True, is_trainable=trainable)

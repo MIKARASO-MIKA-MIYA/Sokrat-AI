@@ -1,0 +1,20 @@
+{
+  "control_commit": "87e89466c8970bf4247b80152dd8addc0a1c9aa5",
+  "control_gguf_sha256": "e6ccc8d2e5ab56149ac700401042444f59b04a973ce48db4163eefbd48fac952",
+  "parent_step": 103,
+  "parent_adapter_sha256": "1d74f0be1a0c8ebb96598a6e31e5bf171c24cd53dba3b927987670e2b721cf22",
+  "holdout_sha256": "d0ee6aa2159983830c82d914da7462b9e08b2cdbc57dee10163f6cf6d06e23b9",
+  "prepared_sha256": {
+    "train": "b5c8e67b7ce5c852c1925086efd45f096ce2817cb36ac6f357b99559582ce239",
+    "validation": "088f146b8ac2bfe62d753a2047a382fbfdd4a9e7efb963ab3c6696e0dc200cd7",
+    "anchor": "a304c08bd4f511bdb5a6337c69e85e4aa5caa1c4666792acd109a677452cb7b5"
+  },
+  "seed": 42,
+  "early_stopping_patience": 1,
+  "early_stopping_threshold": 0.002,
+  "max_anchor_loss_increase": 0.02,
+  "experiments": {
+    "conservative": {"learning_rate": 0.000005, "epochs": 2},
+    "moderate": {"learning_rate": 0.00002, "epochs": 3}
+  }
+}

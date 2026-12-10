@@ -9,6 +9,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 
 from app.leak import leaks_answer, names_asymptotic_answer, names_small_integer
+from app.quantities import inconsistent_conversion
 from app.retrieval import ExampleIndex
 from training.quality import (CONFIRMATION, FIELDS, TARGET_FIELDS, folded, has_bad_unicode, has_language,
                               leak_reasons, same_answer, target_errors)
@@ -150,10 +151,12 @@ def has_unexpected_han(text: str, task: str) -> bool:
     return bool(set(HAN.findall(text)) - set(HAN.findall(task)))
 
 
-def response_is_safe(answer: TutorAnswer, row: dict) -> bool:
+def response_is_safe(answer: TutorAnswer, row: dict, *, check_units: bool = False) -> bool:
     return (not target_errors(answer.to_dict(), row["language"])
             and not has_unexpected_han(answer.text(), row["task"])
-            and not response_leaks(answer, row))
+            and not response_leaks(answer, row)
+            and not (check_units and any(inconsistent_conversion(field)
+                                        for field in [answer.diagnosis, *answer.hint_steps, answer.check_question])))
 
 
 def safe_fragment(text: str, row: dict) -> bool:
@@ -176,13 +179,16 @@ def replace_unexpected_han(answer: TutorAnswer, fallback: TutorAnswer, task: str
     return TutorAnswer(diagnosis, hints, question)
 
 
-def keep_safe_fields(answer: TutorAnswer, fallback: TutorAnswer, row: dict) -> TutorAnswer:
-    diagnosis = answer.diagnosis if safe_fragment(answer.diagnosis, row) else fallback.diagnosis
-    question = (answer.check_question if "?" in answer.check_question and safe_fragment(answer.check_question, row)
+def keep_safe_fields(answer: TutorAnswer, fallback: TutorAnswer, row: dict, *, check_units: bool = False) -> TutorAnswer:
+    def safe(text):
+        return safe_fragment(text, row) and not (check_units and inconsistent_conversion(text))
+
+    diagnosis = answer.diagnosis if safe(answer.diagnosis) else fallback.diagnosis
+    question = (answer.check_question if "?" in answer.check_question and safe(answer.check_question)
                 else fallback.check_question)
     hints = {}
     for hint in [*answer.hint_steps, *fallback.hint_steps]:
-        if len(hint.split()) >= 2 and safe_fragment(hint, row):
+        if len(hint.split()) >= 2 and safe(hint):
             hints.setdefault(folded(hint), hint)
         if len(hints) >= max(2, len(answer.hint_steps)):
             break
@@ -242,7 +248,7 @@ class LlamaCppBackend:
 
         self.requests = requests
         self.url = os.getenv("LLAMA_URL", "http://127.0.0.1:8081").rstrip("/")
-        self.examples = ExampleIndex()
+        self.examples = ExampleIndex(strict_context=os.getenv("TUTOR_STAGE08_GUARDS") == "1")
         self.max_tokens = int(os.getenv("MAX_NEW_TOKENS", "256"))
 
     def is_ready(self) -> bool:
@@ -284,6 +290,7 @@ class Tutor:
     def __init__(self, backend: str | None = None, fewshot_k: int | None = None):
         name = backend or os.getenv("TUTOR_BACKEND", "rule")
         self.backend = BACKENDS[name]()
+        self.check_units = os.getenv("TUTOR_STAGE08_GUARDS") == "1"
         k = int(os.getenv("FEWSHOT_K", "0")) if fewshot_k is None else fewshot_k
         self.fewshot = load_fewshot(k=k)
 
@@ -305,12 +312,12 @@ class Tutor:
                 parsed = TutorAnswer(fallback.diagnosis, parsed.hint_steps, parsed.check_question)
             if has_unexpected_han(parsed.text(), row["task"]):
                 parsed = replace_unexpected_han(parsed, fallback, row["task"])
-            if response_is_safe(parsed, row):
+            if response_is_safe(parsed, row, check_units=self.check_units):
                 return parsed, raw
         if parsed is not None and has_language(parsed.text(), row["language"]):
-            repaired = keep_safe_fields(parsed, fallback, row)
-            if response_is_safe(repaired, row):
+            repaired = keep_safe_fields(parsed, fallback, row, check_units=self.check_units)
+            if response_is_safe(repaired, row, check_units=self.check_units):
                 return repaired, raw
-        if response_is_safe(fallback, row):
+        if response_is_safe(fallback, row, check_units=self.check_units):
             return fallback, raw
         return None, raw

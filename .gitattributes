@@ -7,3 +7,4 @@ data/prepared/*.json text eol=lf
 app/*.py text eol=lf
 prompts/*.txt text eol=lf
 docs/reports/**/logs/*.log -text -whitespace
+docs/reports/stage-08/holdout.json text eol=lf
