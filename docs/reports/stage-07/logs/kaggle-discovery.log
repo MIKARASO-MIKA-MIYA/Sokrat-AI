@@ -1,0 +1,7 @@
+kaggle_cli=False legacy_config=False token_file=False kaggle_env_names=
+archive=Sokrat-AI-Output.zip bytes=3555030273
+archive_origin_metadata=True
+download_origin_host=kkb-production.jupyter-proxy.kaggle.net
+download_origin_host=kkb-production.jupyter-proxy.kaggle.net
+run_checkpoint_path=/kaggle/working/qwen35-sft-20261210-121643-691825/train/checkpoints/checkpoint-103 source_commit=78c56b2e2f4c14b0e365da3a253f0d135a17a6a0
+versioned_notebook_url_in_local_metadata=not_found

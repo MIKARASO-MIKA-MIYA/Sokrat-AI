@@ -1,0 +1,7 @@
+2026-12-10T16:25:35.735028323Z INFO:     127.0.0.1:58468 - "GET /health HTTP/1.1" 200 OK
+2026-12-10T16:25:35.704682657Z INFO:     Started server process [1]
+2026-12-10T16:25:39.762786082Z INFO:     127.0.0.1:58468 - "POST /tutor HTTP/1.1" 200 OK
+2026-12-10T16:25:45.844145092Z INFO:     127.0.0.1:58468 - "POST /tutor HTTP/1.1" 200 OK
+2026-12-10T16:25:35.704892214Z INFO:     Waiting for application startup.
+2026-12-10T16:25:35.705304334Z INFO:     Application startup complete.
+2026-12-10T16:25:35.705651969Z INFO:     Uvicorn running on http://0.0.0.0:8000 (Press CTRL+C to quit)

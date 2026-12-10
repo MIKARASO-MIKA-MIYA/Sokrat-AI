@@ -1,0 +1,15 @@
+git clone --branch stage-06/release-readiness https://github.com/MIKARASO-MIKA-MIYA/Sokrat-AI.git D:\Projects\Sokrat-AI\models\stage-07-clean-clone
+clone_exit=0 elapsed_s=4.9616419
+clone_sha=87e89466c8970bf4247b80152dd8addc0a1c9aa5
+model_source=local verified Kaggle GGUF sha256=e6ccc8d2e5ab56149ac700401042444f59b04a973ce48db4163eefbd48fac952
+models/model.gguf
+docker buildx build --no-cache --platform linux/amd64 --network none --progress plain --load --tag sokrat-stage07:clean-amd64 D:\Projects\Sokrat-AI\models\stage-07-clean-clone
+build_amd64_exit=0 elapsed_s=63.9610262
+linux amd64 3556532457 sha256:943b4c4c26692c2f5a45797672cb666c9db35bca64bfbab0263270b9229bd290
+docker buildx build --no-cache --platform linux/arm64 --network none --progress plain --load --tag sokrat-stage07:clean-arm64 D:\Projects\Sokrat-AI\models\stage-07-clean-clone
+build_arm64_exit=0 elapsed_s=33.4674458
+linux arm64 1646431784 sha256:8a9d38fced61e8b987e9b87cf163b456b9b301526fe96ebd956c69a3b60bd0d4
+docker run --pull=never --platform linux/amd64 --network none --cpus 4 --memory 8g --memory-swap 8g --read-only --tmpfs /tmp:size=512m --name sokrat07-clean-smoke sokrat-stage07:clean-amd64
+e6ccc8d2e5ab56149ac700401042444f59b04a973ce48db4163eefbd48fac952  /srv/tutor/models/model.gguf
+docker exec -i sokrat07-clean-smoke python3 -uB - (two independent POST /tutor requests)
+smoke_exit=0 elapsed_s=12.4429518

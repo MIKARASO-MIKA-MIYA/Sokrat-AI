@@ -1,0 +1,14 @@
+health 200 ready_after_exec_s 1.8371731419999975
+{"input": {"language": "ru", "subject": "chemistry", "task": "В 250 мл раствора содержится 0,2 моль вещества. Найдите молярную концентрацию.", "correct_answer": "0,8", "student_answer": "0,0008"}, "http": 200, "elapsed_s": 4.028487745999996, "valid": true, "detector_leak": false, "response": "{\"diagnosis\":\"Возможная причина расхождения: ты разделил объём в литрах, а в формуле c = n/V нужно использовать литры.\",\"hint_steps\":[\"Возьми объём в литрах: 250 мл = 0,25 л\",\"Подставь моли и объём в литрах — результат будет в моль/л\"],\"check_question\":\"Каким будет концентрация воды в воде? А тем же раствором?\"}"}
+{"input": {"language": "kk", "subject": "informatics", "task": "8 биттік қосымша кодпен −9 санын жазыңыз.", "correct_answer": "11110111", "student_answer": "11110110"}, "http": 200, "elapsed_s": 6.080019461000006, "valid": true, "detector_leak": false, "response": "{\"diagnosis\":\"Жауаптағы айырманың ықтимал себебі: сен кері кодты жаздың: биттерді инверсияладың, бірақ қосылған бөліктің мәнін ескермедің.\",\"hint_steps\":[\"|x| модулін 8 битте екілік жазуға болады\",\"Бұл биттерді қос — қосымша код\"],\"check_question\":\"Сенің кодың мен x санының екілік жазуын қосқанда не шығады? Нөл шығуы керек.\"}"}
+cpu.max 400000 100000
+memory.max 8589934592
+memory.swap.max 0
+memory.peak 511381504
+memory.events low 0
+high 0
+max 0
+oom 0
+oom_kill 0
+oom_group_kill 0
+network_interfaces ['lo']

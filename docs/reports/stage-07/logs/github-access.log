@@ -1,0 +1,5 @@
+GET  HTTP=200
+{"private":true,"visibility":"private","default_branch":"main","fork":false,"permissions":{"admin":false,"maintain":false,"push":true,"triage":true,"pull":true}}
+GET /releases HTTP=200
+release_count=0
+GET /collaborators/Pavlentiyys HTTP=404
