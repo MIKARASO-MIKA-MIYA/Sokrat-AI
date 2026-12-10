@@ -1,0 +1,40 @@
+{
+  "variant": "v1",
+  "records": 16,
+  "http_200": 16,
+  "metrics": {
+    "all": {
+      "valid_contract": 16,
+      "language_match": 16,
+      "detected_leak": 0,
+      "inconsistent_conversion": 0,
+      "confirmation_match": 16
+    },
+    "ru": {
+      "valid_contract": 8,
+      "language_match": 8,
+      "detected_leak": 0,
+      "inconsistent_conversion": 0,
+      "confirmation_match": 8
+    },
+    "kk": {
+      "valid_contract": 8,
+      "language_match": 8,
+      "detected_leak": 0,
+      "inconsistent_conversion": 0,
+      "confirmation_match": 8
+    }
+  },
+  "started_in_seconds": 26.587073533000023,
+  "mean_seconds": 6.437448859249994,
+  "p95_seconds_nearest_rank": 10.234277374000044,
+  "max_seconds": 10.234277374000044,
+  "cgroup_memory_peak": "2039676928",
+  "cgroup_memory_max": "8589934592",
+  "cgroup_memory_events": "low 0\nhigh 0\nmax 0\noom 0\noom_kill 0\noom_group_kill 0",
+  "cgroup_cpu_max": "400000 100000",
+  "cgroup_cpuset": "0-3",
+  "model_bytes": 811841152,
+  "model_sha256": "e6ccc8d2e5ab56149ac700401042444f59b04a973ce48db4163eefbd48fac952",
+  "human_scores": null
+}

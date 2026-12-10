@@ -1,0 +1,21 @@
+INFO:     Started server process [7]
+INFO:     Waiting for application startup.
+INFO:     Application startup complete.
+INFO:     Uvicorn running on http://0.0.0.0:8000 (Press CTRL+C to quit)
+INFO:     127.0.0.1:50242 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50248 - "POST /tutor HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50628 - "POST /tutor HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50644 - "POST /tutor HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49074 - "POST /tutor HTTP/1.1" 200 OK
+INFO:     127.0.0.1:41708 - "POST /tutor HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51464 - "POST /tutor HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51474 - "POST /tutor HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58512 - "POST /tutor HTTP/1.1" 200 OK
+INFO:     127.0.0.1:37124 - "POST /tutor HTTP/1.1" 200 OK
+INFO:     127.0.0.1:37136 - "POST /tutor HTTP/1.1" 200 OK
+INFO:     127.0.0.1:37146 - "POST /tutor HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53370 - "POST /tutor HTTP/1.1" 200 OK
+INFO:     127.0.0.1:47104 - "POST /tutor HTTP/1.1" 200 OK
+INFO:     127.0.0.1:47116 - "POST /tutor HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51090 - "POST /tutor HTTP/1.1" 200 OK
+INFO:     127.0.0.1:47544 - "POST /tutor HTTP/1.1" 200 OK

@@ -1,0 +1,131 @@
+{
+  "files": [
+    {
+      "path": "v1-loss.png",
+      "bytes": 53167,
+      "sha256": "17b5b4a9b188872031b2336b71bf1aeffd9990b3f833e2dfe42d4e19b5576494"
+    },
+    {
+      "path": "cpu-smoke-loss.png",
+      "bytes": 41429,
+      "sha256": "333be9ec114eb079e5eacf60619feb20a1d61b00a5bf998992a5dfdcc12322c2"
+    },
+    {
+      "path": "holdout.json",
+      "bytes": 8829,
+      "sha256": "d0ee6aa2159983830c82d914da7462b9e08b2cdbc57dee10163f6cf6d06e23b9"
+    },
+    {
+      "path": "quality-scores.json",
+      "bytes": 6085,
+      "sha256": "cc49e9fa539fa6486c005e38ba490c3cbf209f2808c28bf3b088ae7a0108255f"
+    },
+    {
+      "path": "logs/base/http.jsonl",
+      "bytes": 14194,
+      "sha256": "79c976403801808fab21d0c3bae476e82dfcf3a5dab8670fdaa5d5cdeff813b0"
+    },
+    {
+      "path": "logs/base/summary.json",
+      "bytes": 1106,
+      "sha256": "86b7e0469b9b66ae596fa145dbac7dde79c55958299e7e5be079b1da2b8aa2a5"
+    },
+    {
+      "path": "logs/base.log",
+      "bytes": 242,
+      "sha256": "34c87619ee36416cfd4c121dd32636a2eeb515ec2eda6e32d22270dbb8ab1452"
+    },
+    {
+      "path": "logs/base.service.log",
+      "bytes": 1178,
+      "sha256": "52419a8f6430696b19ad342dfa9fc7c63c57d61897891a987822053c5246bd2c"
+    },
+    {
+      "path": "logs/control-build.log",
+      "bytes": 31162,
+      "sha256": "e09d43c3dce648e7cd4c3dbb70f33fdd30d039982fc9610d2181dd9ecaba75cb"
+    },
+    {
+      "path": "logs/cpu-warm-metrics.jsonl",
+      "bytes": 750,
+      "sha256": "a3d4b02aae2d47ba20a0e215378e4fc7a18d07fc1353e3060265aa714b74b166"
+    },
+    {
+      "path": "logs/cpu-warm-result.json",
+      "bytes": 7486,
+      "sha256": "913e954e1a5f38f59ffa446b8bbf0b0876678ded5fe783e2fcf4d6f3957193d6"
+    },
+    {
+      "path": "logs/cpu-warm.log",
+      "bytes": 1527,
+      "sha256": "3494510000e633615aa54161f0ce53d05886e630f9d883a5a00daae0d6b245cf"
+    },
+    {
+      "path": "logs/data-audit.json",
+      "bytes": 166974,
+      "sha256": "0bd451e469b8efca87217d3042ad93390d7317aac7593cf3109ebf90a2848933"
+    },
+    {
+      "path": "logs/docker-commands.jsonl",
+      "bytes": 4803,
+      "sha256": "49e0901088e61dbe8def86208271460ef32b8ff88f5ca59a60ae93723e55258e"
+    },
+    {
+      "path": "logs/unittest.log",
+      "bytes": 8074,
+      "sha256": "17c09698ceee737e7b2e6c8fc4decf5f1fbddda273451b0da0d06b0f096770cd"
+    },
+    {
+      "path": "logs/v1/http.jsonl",
+      "bytes": 14811,
+      "sha256": "b5d3caec997aea8408f7def32ee5c5f943e5beaf079154b9b22c1f22b94a1b42"
+    },
+    {
+      "path": "logs/v1/summary.json",
+      "bytes": 1106,
+      "sha256": "543e04d4ed2b42a9a7e4318129d22bf9a8b24cbf73b717995de9319c312a92fc"
+    },
+    {
+      "path": "logs/v1-stage08-guards/http.jsonl",
+      "bytes": 14815,
+      "sha256": "5264536c3b17a3cfd51aacc0565c2dff65d45d83776329570d6af3c7fb77cba5"
+    },
+    {
+      "path": "logs/v1-stage08-guards/summary.json",
+      "bytes": 1119,
+      "sha256": "1c9acb23ea275058ae718ec1f79493f31c8a64fc4e5a02ee9c43138bcd8e201e"
+    },
+    {
+      "path": "logs/v1-stage08-guards.log",
+      "bytes": 240,
+      "sha256": "644671f4905a8b73609a5b7de4d3d5d3cb37ec332dd623ca2203c97a4fbd0f6c"
+    },
+    {
+      "path": "logs/v1-stage08-guards.service.log",
+      "bytes": 1178,
+      "sha256": "2ea0d8467c7bed4e81d7b68a4d5c4c0b857e8df7d479c2519774a0de856c73fa"
+    },
+    {
+      "path": "logs/v1.log",
+      "bytes": 241,
+      "sha256": "9ce7c7a52bfc77854c058179b3c110a08b3f5b83ff6dfc11436514289f8cb3ef"
+    },
+    {
+      "path": "logs/v1.service.log",
+      "bytes": 1178,
+      "sha256": "2eb708be92fc533edfcbaf7d45ddd367d5ac9ed8088d8dbf20e2dc067c2a59a4"
+    }
+  ],
+  "local_artifacts": [
+    {
+      "path": ".venv/stage08/control/sokrat-v1-q8.gguf",
+      "bytes": 811841152,
+      "sha256": "e6ccc8d2e5ab56149ac700401042444f59b04a973ce48db4163eefbd48fac952"
+    },
+    {
+      "path": ".venv/stage08/stage08-train.bundle",
+      "bytes": 854693,
+      "sha256": "8d3f81edb93be839b365f0bb1e2bac6f5ee6e80b5e9c5539b603e2175c8abcb3"
+    }
+  ]
+}

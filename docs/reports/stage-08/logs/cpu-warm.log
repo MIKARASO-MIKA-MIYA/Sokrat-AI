@@ -1,0 +1,9 @@
+The fast path is not available because one of the required library is not installed. Falling back to torch implementation. To install follow https://github.com/fla-org/flash-linear-attention#installation and https://github.com/Dao-AILab/causal-conv1d
+Loading weights:   0%|          | 0/473 [00:00<?, ?it/s]Loading weights:   0%|          | 1/473 [00:10<1:18:59, 10.04s/it]Loading weights:  76%|███████▌  | 358/473 [00:10<00:02, 50.17it/s]Loading weights: 100%|██████████| 473/473 [00:10<00:00, 46.52it/s]
+The tokenizer has new PAD/BOS/EOS tokens that differ from the model config and generation config. The model config and generation config were aligned accordingly, being updated with the tokenizer's values. Updated tokens: {'eos_token_id': 248046, 'pad_token_id': 248044}.
+{'loss': '1.947', 'grad_norm': '9.348', 'learning_rate': '5e-06', 'epoch': '1'}
+{'train_runtime': '62.93', 'train_samples_per_second': '0.016', 'train_steps_per_second': '0.016', 'train_loss': '1.947', 'epoch': '1'}
+{'selected_loss': '2.473', 'selected_runtime': '12.79', 'selected_samples_per_second': '0.078', 'selected_steps_per_second': '0.078', 'epoch': '1'}
+/usr/local/lib/python3.12/dist-packages/peft/utils/save_and_load.py:372: UserWarning: Could not find a config file in Qwen/Qwen3.5-0.8B - will assume that the vocabulary was not modified.
+  warnings.warn(
+{'anchor_loss': '2.473', 'anchor_runtime': '13.58', 'anchor_samples_per_second': '0.074', 'anchor_steps_per_second': '0.074', 'epoch': '1'}
