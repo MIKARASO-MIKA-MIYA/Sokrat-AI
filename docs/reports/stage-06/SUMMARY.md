@@ -92,3 +92,7 @@ Stage 05 отбирал один пример по теме, языку и ст�
 2. Создать GitHub Release на проверенном SHA. Прикрепить локальный `D:/Projects/Sokrat-AI/models/model.gguf` под именем `model.gguf`, вместе с [контрольной суммой](model.sha256) и [Apache-2.0](../../../licenses/Qwen3.5-0.8B-LICENSE.txt).
 3. Дать организаторам доступ к версии Kaggle с запуском `qwen35-sft-20261210-121643-691825` и Output, добавить её URL в README.
 4. До 23:59 по Астане отправить через форму ссылку на репозиторий, Release, Kaggle и исходный `BENCH_REPORT.md`. [Форма сдачи](https://docs.google.com/forms/d/e/1FAIpQLSewjft_2Sj6BtwH8hAGBcZB8IeTk9jHiewvtXbaVi8o_yNEBg/viewform)
+
+## Git
+
+Коммит проверенного кода `233bf3883091cb355f491a15b2f3989d64a3c61c` успешно отправлен на GitHub и подтверждён через `git ls-remote`. Контрольная выборка и BENCH_REPORT.md совпадают с коммитом побайтно. Веса и архивы не попадали в Git. Удалённый `main` остался на `3b22898bb1e6a9713074502fb5d9b41bc775a19e`. [Рабочая ветка](https://github.com/MIKARASO-MIKA-MIYA/Sokrat-AI/tree/stage-06/release-readiness) · [Проверенный коммит](https://github.com/MIKARASO-MIKA-MIYA/Sokrat-AI/commit/233bf3883091cb355f491a15b2f3989d64a3c61c) · [Проверка push](logs/stage06-publication.log)
