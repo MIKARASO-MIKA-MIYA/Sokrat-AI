@@ -20,6 +20,8 @@ Sokrat AI — офлайн-репетитор по математике, физ�
 
 Run All включает пробный оптимизационный шаг, три эпохи, сравнение с базовой моделью, слияние адаптера и экспорт Q8_0, Q5_K_M и Q4_K_M. В `artifacts.json` указан исходный коммит, в `export_manifest.json` — варианты GGUF, размеры и SHA-256. Для релиза выберите один проверенный вариант и сохраните его как `models/model.gguf`.
 
+В [черновик релиза v1](https://github.com/MIKARASO-MIKA-MIYA/Sokrat-AI/releases/tag/untagged-f1ed0c3b9023b0e5f916) загружены проверенный `model.gguf`, SHA-256, лицензия Qwen и исходный `BENCH_REPORT.md`. После публикации используется [адрес релиза v1](https://github.com/MIKARASO-MIKA-MIYA/Sokrat-AI/releases/tag/v1).
+
 ## Лицензии релизных артефактов
 
 Код проекта распространяется по [MIT](LICENSE). Базовая Qwen3.5-0.8B распространяется по [Apache-2.0](licenses/Qwen3.5-0.8B-LICENSE.txt). Релизный вес получен дообучением LoRA, объединением с базовой моделью и квантованием Q8_0. Для файла `model.gguf` подготовлена [контрольная сумма](docs/reports/stage-06/model.sha256).

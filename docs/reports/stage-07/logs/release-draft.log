@@ -1,0 +1,10 @@
+create_release_HTTP=201
+draft_id=476975562 draft=True tag=v1 target=87e89466c8970bf4247b80152dd8addc0a1c9aa5 url=https://github.com/MIKARASO-MIKA-MIYA/Sokrat-AI/releases/tag/untagged-f1ed0c3b9023b0e5f916
+upload_started asset=model.sha256 bytes=77 digest=sha256:0df32f75deb503721af9ba3c58003334ed80047d939a0614ace5b1ea5f12d3e4
+asset_verified name=model.sha256 id=861253905 bytes=77 digest=sha256:0df32f75deb503721af9ba3c58003334ed80047d939a0614ace5b1ea5f12d3e4
+upload_started asset=Qwen3.5-0.8B-LICENSE.txt bytes=11544 digest=sha256:bbedc3fda3305820b977265f01b8619d87570a6739de3a5582c3464840f1e57a
+asset_verified name=Qwen3.5-0.8B-LICENSE.txt id=861253983 bytes=11544 digest=sha256:bbedc3fda3305820b977265f01b8619d87570a6739de3a5582c3464840f1e57a
+upload_started asset=BENCH_REPORT.md bytes=108341 digest=sha256:69356cf1a865a4b16929a6f881a98da11369e2ff66f1429d3a9e2648ec3804f6
+asset_verified name=BENCH_REPORT.md id=861254065 bytes=108341 digest=sha256:69356cf1a865a4b16929a6f881a98da11369e2ff66f1429d3a9e2648ec3804f6
+upload_started asset=model.gguf bytes=811841152 digest=sha256:e6ccc8d2e5ab56149ac700401042444f59b04a973ce48db4163eefbd48fac952
+asset_verified name=model.gguf id=861254205 bytes=811841152 digest=sha256:e6ccc8d2e5ab56149ac700401042444f59b04a973ce48db4163eefbd48fac952
