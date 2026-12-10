@@ -1,0 +1,6 @@
+Verify cached base GGUF against the official uncompressed OCI layer digests
+amd64 actual_diff_id f6dcc7d3580f1e2b93ea5c420cad968c3ee741da6dadf64e5aa3e764e29d742e expected_diff_id 03421b3a4645a7bb6b4877cfe9b26d4481703097d6b0d75fe350688920ed898e gzip_crc_equal False
+Traceback (most recent call last):
+  File "<stdin>", line 36, in <module>
+AssertionError
+exit_code=1

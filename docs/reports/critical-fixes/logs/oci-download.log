@@ -1,0 +1,3 @@
+python -uB models/.critical-base-cache/fetch-oci.py
+verified root index sha256:5e01116020e73c71cf9f2e17ce545cc24e8a840ff8b5e168bd5adf469ab0a11d blobs 16 bytes 1752304157
+operator_cancel_exit_code=1; official BuildKit transfers continued

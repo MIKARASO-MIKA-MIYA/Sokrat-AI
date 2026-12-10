@@ -1,0 +1,12 @@
+Inspect initial tar records and gzip trailer of official OCI layers; read only
+amd64 gzip header 1f8b08000000000000ff crc32/size (3611133846, 833592832)
+amd64 0 opt 0 b'5'
+amd64 512 opt/models 0 b'5'
+amd64 1024 opt/models/base.gguf 833590240 b'0'
+amd64 data offset 1536 magic 47475546030000002b01000000000000
+arm64 gzip header 1f8b08000000000000ff crc32/size (1582518812, 833592832)
+arm64 0 opt 0 b'5'
+arm64 512 opt/models 0 b'5'
+arm64 1024 opt/models/base.gguf 833590240 b'0'
+arm64 data offset 1536 magic 47475546030000002b01000000000000
+exit_code=0

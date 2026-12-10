@@ -1,0 +1,34 @@
+git status --short --branch; git ls-remote origin refs/heads/main
+## critical-fixes
+ M Dockerfile
+?? docs/reports/critical-fixes/
+?? docs/reports/stage-00.1/
+3b22898bb1e6a9713074502fb5d9b41bc775a19e	refs/heads/main
+Compare-Object for official TZ a8bd183b669f798da42cb2a97ab805514d0771e3 and e33b8cad93b0d20a3e4959d12458540930d3e160
+=> - **Базовый Docker-образ** `ghcr.io/pavlentiyys/ai-hackathon-base:latest` — llama.cpp закреплённой версии (CPU), Python с зависимостями сервиса и базовая модель Qwen3.5-0.8B в GGUF. На него ссылается `Dockerfile` шаблона; если команда не положила свою модель, контейнер запускает базовую. Образ собран для x86-64 и arm64 (в том числе Apple Silicon), Docker сам берёт нужную версию.
+=> `evalnet` — внутренняя сеть без выхода в интернет: в ней только образ команды и скрипт оценки. Локальный замер на ноутбуке — ориентир: на другом процессоре и на Mac скорость будет другой. Модель процессора сервера оценки не фиксируется, поэтому решение не должно зависеть от архитектуры: образ команды строится от базового образа и собирается и на x86-64, и на arm64. Не скачивайте в образ бинарники под одну архитектуру и не собирайте llama.cpp под свой процессор (`-march=native` и т. п.).
+<= - **Базовый Docker-образ** `ghcr.io/pavlentiyys/ai-hackathon-base:latest` — llama.cpp закреплённой версии (CPU), Python с зависимостями сервиса и базовая модель Qwen3.5-0.8B в GGUF. На него ссылается `Dockerfile` шаблона; если команда не положила свою модель, контейнер запускает базовую.
+<= `evalnet` — внутренняя сеть без выхода в интернет: в ней только образ команды и скрипт оценки. Локальный замер на ноутбуке — ориентир: на другом процессоре и на Mac скорость будет другой.
+git bundle verify models/sokrat-stage01.bundle
+The bundle contains these 2 refs:
+78c56b2e2f4c14b0e365da3a253f0d135a17a6a0 HEAD
+78c56b2e2f4c14b0e365da3a253f0d135a17a6a0 refs/heads/stage-01/runtime
+The bundle records a complete history.
+The bundle uses this hash algorithm: sha1
+models/sokrat-stage01.bundle is okay
+bundle_verify_exit_code=0
+Get-FileHash models/sokrat-stage01.bundle, kaggle/train_model.ipynb
+68D631D19C49ABB4D9E12AF8FCEF1D9131A5DC78CF4CAC7EAF0AA59613C82F84 D:\Projects\Sokrat-AI\models\sokrat-stage01.bundle
+6E1270A0E1127E2C64EDB2A8B5695CBA2F5188ECAE58F9513CE94B2740BBFC4A D:\Projects\Sokrat-AI\kaggle\train_model.ipynb
+local_model=False
+kaggle_cli=False env_names_count=0 legacy_config=False access_token_file=False
+GitHub Releases API via existing Git credential, no credentials written to log
+authenticated_releases_http=200
+release_count=0
+docker info --format Architecture, OS
+server_arch=x86_64 server_os=linux
+
+Driver:        docker
+Platforms:        linux/amd64, linux/amd64/v2, linux/amd64/v3, linux/arm64, linux/riscv64, linux/ppc64le, linux/s390x, linux/arm/v7, linux/arm/v6
+elapsed_seconds=7.5783444
+

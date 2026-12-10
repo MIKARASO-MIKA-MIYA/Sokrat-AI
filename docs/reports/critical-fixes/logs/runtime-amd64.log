@@ -1,0 +1,70 @@
+docker run --rm --platform linux/amd64 --network none --read-only --tmpfs /tmp:size=512m --cpuset-cpus 0-3 --cpus 4 --memory 8g --memory-swap 8g --entrypoint /bin/sh sokrat-critical:amd64 -ec <dependency and engine checks>
+server_arch=x86_64 server_os=linux
+image_platform=linux/amd64 image_size=1973763281 id=sha256:a8668c9df020a65a96ce769760a55b1d5a04ada3a9fe1f4dfecac91de33fb77d
+uname -m
+python3 --version
+python3 -m pip check
+python3 -c 'import fastapi, pydantic, pydantic_core, requests, uvicorn; from app.server import app; print(f"fastapi={fastapi.__version__} pydantic={pydantic.__version__} pydantic-core={pydantic_core.__version__} requests={requests.__version__} uvicorn={uvicorn.__version__} app={app.title}")'
+llama-server --version
+x86_64
+Python 3.12.3
+No broken requirements found.
+fastapi=0.166.0 pydantic=2.14.4 pydantic-core=2.50.5 requests=2.34.2 uvicorn=0.56.0 app=Sokrat AI
+version: 1.1.1-dev (build 13075, commit c0bdc415b)
+built with GNU 11.4.0 for Linux x86_64
+dependency_engine_exit_code=0
+docker run --rm -d --name sokrat-critical-smoke-amd64 --platform linux/amd64 --network none --read-only --tmpfs /tmp:size=512m --cpuset-cpus 0-3 --cpus 4 --memory 8g --memory-swap 8g -e ALLOW_BASE_MODEL=1 sokrat-critical:amd64
+aee815622b34f45840a62dd8353d9fd45e598bd29919b8b2043918b07fbabe52
+health_exit_code=0 elapsed_seconds=2.2011112 response={"status":"ok"}
+439b9a17cb0410bbd90dbdab202e5ec78066d7b7bfc7a3771e3ad87a6251481a  /opt/models/base.gguf
+docker exec -i sokrat-critical-smoke-amd64 python3 -uB -
+import json
+import time
+import requests
+from app.tutor import Tutor, RuleBackend, parse_answer, response_is_safe
+
+client = requests.Session()
+client.trust_env = False
+for enabled in (False, True):
+    answer = client.post("http://127.0.0.1:8081/apply-template", json={
+        "messages": [{"role":"user","content":"Проверь умножение."}],
+        "chat_template_kwargs":{"enable_thinking":enabled},
+    }, timeout=(1,8))
+    answer.raise_for_status()
+    prompt=answer.json()["prompt"]
+    print("loaded_template", enabled, repr(prompt[-65:]), flush=True)
+    assert prompt.endswith("<think>\n" if enabled else "<think>\n\n</think>\n\n")
+row = dict(subject="math",language="ru",task="Найди произведение 20 и 3.",correct_answer="60",student_answer="23")
+started = time.perf_counter()
+response = client.post("http://127.0.0.1:8081/v1/chat/completions",json={
+    "messages": [{"role":"user","content":"Продолжи коротко: если хочешь проверить умножение,"}],
+    "temperature":0,"chat_template_kwargs":{"enable_thinking":False},"max_tokens":12,
+},timeout=(1,24))
+response.raise_for_status()
+data=response.json()
+choice=data["choices"][0]
+raw=choice["message"]["content"]
+n=data["usage"]["completion_tokens"]
+print("llama_real",json.dumps(dict(tokens=n,finish=choice["finish_reason"],raw=raw,
+      seconds=round(time.perf_counter()-started,4)),ensure_ascii=False),flush=True)
+assert n > 0 and isinstance(raw,str) and raw.strip()
+started = time.perf_counter()
+result=client.post("http://127.0.0.1:8000/tutor",json=row,timeout=(1,30))
+result.raise_for_status()
+answer=parse_answer(result.text)
+safe=bool(answer and response_is_safe(answer,row))
+print("http_tutor",json.dumps(dict(status=result.status_code,seconds=round(time.perf_counter()-started,4),
+      safe=safe,full_fallback=answer==RuleBackend().answer(row),output=result.json()),ensure_ascii=False),flush=True)
+assert safe
+loaded_template False 'рь умножение.<|im_end|>\n<|im_start|>assistant\n<think>\n\n</think>\n\n'
+loaded_template True '>user\nПроверь умножение.<|im_end|>\n<|im_start|>assistant\n<think>\n'
+llama_real {"tokens": 12, "finish": "length", "raw": "Если хочешь проверить умножение, просто напиши числа", "seconds": 0.5586}
+http_tutor {"status": 200, "seconds": 4.1958, "safe": true, "full_fallback": false, "output": {"diagnosis": "Ошибка в вычислении произведения", "hint_steps": ["Проверить, является ли число 23 правильным результатом умножения 20 и 3", "Оценить, почему ученик получил неверный результат 23", "Подставь свой результат в исходное условие."], "check_question": "Выполняются ли все условия после подстановки?"}}
+Development mode: using base GGUF at /opt/models/base.gguf
+INFO:     Started server process [1]
+INFO:     Waiting for application startup.
+INFO:     Application startup complete.
+INFO:     Uvicorn running on http://0.0.0.0:8000 (Press CTRL+C to quit)
+INFO:     127.0.0.1:56450 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:56458 - "POST /tutor HTTP/1.1" 200 OK
+exit_code=0 elapsed_seconds=10.321199
