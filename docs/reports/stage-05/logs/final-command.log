@@ -1,0 +1,28 @@
+docker buildx build --platform linux/amd64 --network none --progress plain --load --tag sokrat-stage05:final .
+C2A9357AB2328010F801572C74B517D4357E161D9CF5A5730EBEAD9C997E2B98 tutor.py
+360F1687077E3FB4B34E93DB498409DEB11FCB602A2F92059F0562AAE838A3EC retrieval.py
+7620DEF3A8B209D410BE5DDA9925F17875F6CC594543DA732FB332601926CA77 Dockerfile
+FB9006DCB98733E48E669A531487F63D59F341CAD460C643122A9C850A86B838 .dockerignore
+E6CCC8D2E5AB56149AC700401042444F59B04A973CE48DB4163EEFBD48FAC952 model.gguf
+build_exit=0 duration_s=30.1409868
+docker run --pull=never -d --name sokrat05-release-acceptance --platform linux/amd64 --network none --cpus 4 --memory 8g --memory-swap 8g --read-only --tmpfs /tmp:size=512m -e PYTHONUNBUFFERED=1 -e TZ=Asia/Almaty -e LLAMA_URL=http://127.0.0.1:8082 --mount type=bind,source=D:\Projects\Sokrat-AI,target=/stage04,readonly sokrat-stage05:final
+none 4000000000 8589934592 2026-12-10T15:28:24.685603141Z sha256:8e59044970bd8005564e10df2c6d4505beb515e4042eec4b9d359df13d8ad815
+data/prepared/train.jsonl
+data/train.csv
+models/.gitkeep
+models/model.gguf
+e6ccc8d2e5ab56149ac700401042444f59b04a973ce48db4163eefbd48fac952  models/model.gguf
+6bf91665c8a74a997611d8c36fa98cedd95a637fd11b84eb4f30f5f19d23ddcc  data/prepared/train.jsonl
+docker exec -e PYTHONPATH=/srv/tutor sokrat05-release-acceptance python3 -uB /stage04/docs/reports/stage-04/evaluate_quantizations.py
+acceptance_exit=0 elapsed_s=78.6090298
+docker run --pull=never -d --name sokrat05-release-official --platform linux/amd64 --network none --cpus 4 --memory 8g --memory-swap 8g --read-only --tmpfs /tmp:size=512m -e PYTHONUNBUFFERED=1 -e TZ=Asia/Almaty --mount type=bind,source=D:\Projects\Sokrat-AI,target=/stage04 sokrat-stage05:final
+none 4000000000 8589934592 2026-12-10T15:29:43.863344259Z sha256:8e59044970bd8005564e10df2c6d4505beb515e4042eec4b9d359df13d8ad815
+data/prepared/train.jsonl
+data/train.csv
+models/.gitkeep
+models/model.gguf
+e6ccc8d2e5ab56149ac700401042444f59b04a973ce48db4163eefbd48fac952  models/model.gguf
+6bf91665c8a74a997611d8c36fa98cedd95a637fd11b84eb4f30f5f19d23ddcc  data/prepared/train.jsonl
+health=200 ready_after_exec_s= 0.8236106710000968
+docker exec -w /stage04 sokrat05-release-official python3 -uB -m bench.run_bench --csv data/check.csv --url http://127.0.0.1:8000 --out docs/reports/stage-05/logs/official-results.json
+bench_exit=0 elapsed_s=524.5570494

@@ -1,0 +1,18 @@
+test_generation_requests_schema_and_bounds_timeout (test_runtime.LlamaBackendTests.test_generation_requests_schema_and_bounds_timeout) ... ok
+test_upstream_timeout_and_unavailable_health (test_runtime.LlamaBackendTests.test_upstream_timeout_and_unavailable_health) ... ok
+test_inference_prompt_matches_supervised_format (test_runtime.ParserTests.test_inference_prompt_matches_supervised_format) ... ok
+test_rejects_invalid_shapes_without_coercion (test_runtime.ParserTests.test_rejects_invalid_shapes_without_coercion) ... ok
+test_correct_student_is_confirmed_even_if_model_claims_an_error (test_runtime.TutorTests.test_correct_student_is_confirmed_even_if_model_claims_an_error) ... ok
+test_generation_error_returns_fallback (test_runtime.TutorTests.test_generation_error_returns_fallback) ... ok
+test_guard_recognizes_ru_and_kk_small_integer_results (test_runtime.TutorTests.test_guard_recognizes_ru_and_kk_small_integer_results) ... ok
+test_keeps_safe_fields_when_another_field_discloses_the_answer (test_runtime.TutorTests.test_keeps_safe_fields_when_another_field_discloses_the_answer) ... ok
+test_repairs_unexpected_han_only_in_affected_field (test_runtime.TutorTests.test_repairs_unexpected_han_only_in_affected_field) ... ok
+test_replaces_unsafe_or_incomplete_generation (test_runtime.TutorTests.test_replaces_unsafe_or_incomplete_generation) ... ok
+test_retains_han_names_already_in_task (test_runtime.TutorTests.test_retains_han_names_already_in_task) ... ok
+test_valid_model_answer_passes_through (test_runtime.TutorTests.test_valid_model_answer_passes_through) ... ok
+test_validates_input_and_propagates_readiness (test_runtime.TutorTests.test_validates_input_and_propagates_readiness) ... ok
+
+----------------------------------------------------------------------
+Ran 13 tests in 0.362s
+
+OK

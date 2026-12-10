@@ -12,6 +12,7 @@ COPY app/ app/
 COPY training/quality.py training/quality.py
 COPY prompts/ prompts/
 COPY data/train.csv data/train.csv
+COPY data/prepared/train.jsonl data/prepared/train.jsonl
 COPY models/ models/
 COPY docker/entrypoint.sh /entrypoint.sh
 RUN chmod +x /entrypoint.sh

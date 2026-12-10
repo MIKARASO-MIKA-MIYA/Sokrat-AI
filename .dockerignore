@@ -8,7 +8,11 @@
 !training/
 !training/quality.py
 !data/
+data/**
 !data/train.csv
+!data/prepared/
+data/prepared/**
+!data/prepared/train.jsonl
 !models/
 models/**
 !models/.gitkeep

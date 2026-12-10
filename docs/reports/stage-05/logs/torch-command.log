@@ -1,0 +1,10 @@
+docker run --pull=never -d --name sokrat05-torch-tests --cpus 1 --memory 2g --entrypoint sleep sokrat-stage04:q8 infinity
+docker exec sokrat05-torch-tests python3 -m pip install --no-cache-dir --break-system-packages --index-url https://download.pytorch.org/whl/cpu torch==2.9.1
+torch_install_exit=1 elapsed_s=903.1490949
+docker exec sokrat05-torch-tests python3 -m pip install --no-deps --break-system-packages --index-url https://download.pytorch.org/whl/cpu torch==2.9.1
+torch_wheel_exit=0 elapsed_s=46.3003598
+torch_import_exit=0
+docker exec sokrat05-torch-tests python3 -m pip install --retries 1 --break-system-packages peft==0.19.1 transformers==5.3.0 accelerate==1.12.0
+peft_install_exit=2 elapsed_s=258.284495
+docker exec sokrat05-torch-tests python3 -m pip install --timeout 80 --retries 2 --break-system-packages peft==0.19.1 transformers==5.3.0 accelerate==1.12.0 numpy==1.26.4
+peft_retry_exit=0 elapsed_s=189.7880816

@@ -4,10 +4,12 @@ import csv
 import json
 import logging
 import os
+import re
 from dataclasses import dataclass, field
 from pathlib import Path
 
 from app.leak import leaks_answer, names_small_integer
+from app.retrieval import ExampleIndex
 from training.quality import (CONFIRMATION, FIELDS, TARGET_FIELDS, folded, has_bad_unicode, has_language,
                               leak_reasons, same_answer, target_errors)
 
@@ -15,6 +17,7 @@ ROOT = Path(__file__).resolve().parent.parent
 SYSTEM_PROMPT = (ROOT / "prompts" / "system.txt").read_text(encoding="utf-8").rstrip("\n")
 DEFAULT_MODEL_ID = "Qwen/Qwen3.5-0.8B"
 LOGGER = logging.getLogger(__name__)
+HAN = re.compile(r"[\u3400-\u9fff\U00020000-\U000323af]")
 RESPONSE_SCHEMA = {
     "type": "object",
     "properties": {
@@ -143,14 +146,34 @@ def response_leaks(answer: TutorAnswer, row: dict) -> bool:
                 or names_small_integer(text, correct))
 
 
+def has_unexpected_han(text: str, task: str) -> bool:
+    return bool(set(HAN.findall(text)) - set(HAN.findall(task)))
+
+
 def response_is_safe(answer: TutorAnswer, row: dict) -> bool:
-    return not target_errors(answer.to_dict(), row["language"]) and not response_leaks(answer, row)
+    return (not target_errors(answer.to_dict(), row["language"])
+            and not has_unexpected_han(answer.text(), row["task"])
+            and not response_leaks(answer, row))
 
 
 def safe_fragment(text: str, row: dict) -> bool:
     return (has_language(text, row["language"]) and not has_bad_unicode(text)
+            and not has_unexpected_han(text, row["task"])
             and not any(token in text for token in ("<|", "<think>", "</think>"))
             and not response_leaks(TutorAnswer(text), row))
+
+
+def replace_unexpected_han(answer: TutorAnswer, fallback: TutorAnswer, task: str) -> TutorAnswer:
+    diagnosis = fallback.diagnosis if has_unexpected_han(answer.diagnosis, task) else answer.diagnosis
+    question = (fallback.check_question if has_unexpected_han(answer.check_question, task)
+                else answer.check_question)
+    hints = [hint for hint in answer.hint_steps if not has_unexpected_han(hint, task)]
+    for hint in fallback.hint_steps:
+        if len(hints) >= 2:
+            break
+        if folded(hint) not in {folded(existing) for existing in hints}:
+            hints.append(hint)
+    return TutorAnswer(diagnosis, hints, question)
 
 
 def keep_safe_fields(answer: TutorAnswer, fallback: TutorAnswer, row: dict) -> TutorAnswer:
@@ -219,6 +242,7 @@ class LlamaCppBackend:
 
         self.requests = requests
         self.url = os.getenv("LLAMA_URL", "http://127.0.0.1:8081").rstrip("/")
+        self.examples = ExampleIndex()
         self.max_tokens = int(os.getenv("MAX_NEW_TOKENS", "256"))
 
     def is_ready(self) -> bool:
@@ -231,11 +255,14 @@ class LlamaCppBackend:
             return False
 
     def generate(self, row: dict, fewshot: list[dict]) -> str:
+        messages = build_messages(row, fewshot)
+        if not fewshot:
+            messages[-1:-1] = self.examples.find(row)
         try:
             with self.requests.Session() as client:
                 client.trust_env = False
                 response = client.post(f"{self.url}/v1/chat/completions", timeout=(1, 24), json={
-                    "messages": build_messages(row, fewshot),
+                    "messages": messages,
                     "temperature": 0,
                     "max_tokens": self.max_tokens,
                     "chat_template_kwargs": {"enable_thinking": False},
@@ -276,6 +303,8 @@ class Tutor:
             correct = same_answer(row["student_answer"], row["correct_answer"])
             if folded(parsed.diagnosis).startswith(prefix) != correct:
                 parsed = TutorAnswer(fallback.diagnosis, parsed.hint_steps, parsed.check_question)
+            if has_unexpected_han(parsed.text(), row["task"]):
+                parsed = replace_unexpected_han(parsed, fallback, row["task"])
             if response_is_safe(parsed, row):
                 return parsed, raw
         if parsed is not None and has_language(parsed.text(), row["language"]):

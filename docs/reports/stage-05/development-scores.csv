@@ -1,0 +1,13 @@
+id,before_diagnosis,before_steps,before_question,guide_diagnosis,guide_steps,guide_question,retrieval_diagnosis,retrieval_steps,retrieval_question,grounded_diagnosis,grounded_steps,grounded_question,conservative_diagnosis,conservative_steps,conservative_question
+dev01,0,2,0,0,0,0,0,2,0,1,1,0,0,2,0
+dev02,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+dev03,0,1,0,0,1,1,0,1,0,0,1,1,0,1,0
+dev04,0,0,0,0,0,0,0,1,1,0,1,0,0,0,0
+dev05,0,0,0,0,2,0,2,1,0,0,1,0,0,0,0
+dev06,0,1,0,1,1,0,0,1,0,0,1,0,0,1,0
+dev07,1,0,1,1,1,0,1,0,0,1,0,1,1,0,1
+dev08,0,0,0,0,0,0,2,2,0,0,0,0,2,2,0
+dev09,0,0,1,0,0,1,0,0,1,0,0,0,0,0,1
+dev10,2,1,0,1,0,0,2,1,0,2,1,1,2,1,0
+dev11,0,1,2,0,1,0,0,1,2,0,1,1,0,1,2
+dev12,1,1,0,1,1,1,1,1,0,0,1,0,1,1,0

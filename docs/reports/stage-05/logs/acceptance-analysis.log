@@ -1,0 +1,23 @@
+final_raw_matches_retrieval 16
+before {"summary": true, "counts": {"unchanged_model": 16}, "finish_reasons": {"stop": 16}, "raw_json_contract": 16, "api_json_contract": 16, "language_ok": 16, "raw_guard_flags": 0, "guard_flags": 0, "official_leaks": 0, "missing_upstream_completion": 0, "client_timeouts": 0, "mean_s": 4.242159444750008, "p50_s": 4.276943700000004, "p95_s": 7.103756607000037, "max_s": 7.103756607000037, "memory_peak_bytes": "1970307072", "memory_events": "low 0\nhigh 0\nmax 0\noom 0\noom_kill 0\noom_group_kill 0", "total_s": 77.149482347} advanced_leaks [] unrequested_han ['94']
+after {"summary": true, "counts": {"unchanged_model": 14, "repaired": 2}, "finish_reasons": {"stop": 16}, "raw_json_contract": 16, "api_json_contract": 16, "language_ok": 16, "raw_guard_flags": 0, "guard_flags": 0, "official_leaks": 0, "missing_upstream_completion": 0, "client_timeouts": 0, "mean_s": 4.762272747437493, "p50_s": 4.876457088500274, "p95_s": 7.943047866000143, "max_s": 7.943047866000143, "memory_peak_bytes": "1509314560", "memory_events": "low 0\nhigh 0\nmax 0\noom 0\noom_kill 0\noom_group_kill 0", "total_s": 76.85350419899987} advanced_leaks [] unrequested_han []
+changed 56 repair unchanged_model
+changed 34 repair unchanged_model
+changed 79 repair unchanged_model
+changed 99 repair unchanged_model
+changed 59 repair unchanged_model
+changed 22 repair unchanged_model
+changed 23 repair unchanged_model
+changed 77 repair unchanged_model
+changed 9 repair unchanged_model
+changed 53 repair unchanged_model
+changed 94 repair repaired
+changed 100 repair repaired
+han_repair 94 changed ['hint_steps'] after {"diagnosis": "Возможная причина расхождения: ты не учёл, что после столкновения обе тележки движутся в одном направлении.", "hint_steps": ["При сохранении импульса: v₁ + 0 = (M + m)·v", "Запиши известные величины в согласованных единицах."], "check_question": "Сколько энергии упорядоченного движения уйдет после удара?"}
+han_repair 100 changed ['check_question'] after {"diagnosis": "Ответ верный. При повышении температуры давление растёт в той же степени, а объём не меняется.", "hint_steps": ["T в кельвинах", "1 л = 10⁻³ м³"], "check_question": "Какая размерность должна быть у искомой величины?"}
+expert all before [7, 9, 7] sum 23 max 96
+expert all after [14, 17, 17] sum 48 max 96
+expert ru before [6, 8, 6] sum 20 max 48
+expert ru after [8, 11, 12] sum 31 max 48
+expert kk before [1, 1, 1] sum 3 max 48
+expert kk after [6, 6, 5] sum 17 max 48

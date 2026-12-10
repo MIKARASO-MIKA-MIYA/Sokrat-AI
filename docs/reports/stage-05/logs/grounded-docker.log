@@ -1,0 +1,4 @@
+2026-12-10T15:18:02.440037709Z INFO:     Started server process [1]
+2026-12-10T15:18:02.440080092Z INFO:     Waiting for application startup.
+2026-12-10T15:18:02.440572281Z INFO:     Application startup complete.
+2026-12-10T15:18:02.443138351Z INFO:     Uvicorn running on http://0.0.0.0:8000 (Press CTRL+C to quit)

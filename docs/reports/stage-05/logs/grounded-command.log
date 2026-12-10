@@ -1,0 +1,3 @@
+docker run --pull=never -d --name sokrat05-dev-facts --platform linux/amd64 --network none --cpus 4 --memory 8g --memory-swap 8g --read-only --tmpfs /tmp:size=512m --mount type=bind,source=D:\Projects\Sokrat-AI,target=/project,readonly sokrat-stage04:q8
+docker exec -e EXPERIMENT=grounded -e PYTHONPATH=/srv/tutor sokrat05-dev-facts python3 -uB /project/docs/reports/stage-05/experiment.py
+exit=0 elapsed_s=57.0137183

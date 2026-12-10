@@ -1,0 +1,14 @@
+Frozen check source SHA256=5ECEFCBEDDEE0D0D1C3FE2A996FFEC95B9861F2573033DD0220CCAF5C33270BA
+Candidate source digests
+360F1687077E3FB4B34E93DB498409DEB11FCB602A2F92059F0562AAE838A3EC retrieval.py
+DA61151AD6E626CC944811E8B7EB9B223B13EAFBA33A300B5872214B7897FD98 tutor.py
+6BF91665C8A74A997611D8C36FA98CEDD95A637FD11B84EB4F30F5F19D23DDCC train.jsonl
+E6CCC8D2E5AB56149AC700401042444F59B04A973CE48DB4163EEFBD48FAC952 model.gguf
+docker run --pull=never -d --name sokrat05-conservative --platform linux/amd64 --network none --cpus 4 --memory 8g --memory-swap 8g --read-only --tmpfs /tmp:size=512m --mount type=bind,source=D:\Projects\Sokrat-AI,target=/stage04,readonly --mount type=bind,source=D:\Projects\Sokrat-AI,target=/project,readonly --mount type=bind,source=D:\Projects\Sokrat-AI\app,target=/srv/tutor/app,readonly --mount type=bind,source=D:\Projects\Sokrat-AI\data\prepared\train.jsonl,target=/srv/tutor/data/prepared/train.jsonl,readonly --env PYTHONUNBUFFERED=1 sokrat-stage04:q8
+none 4000000000 8589934592 2026-12-10T15:20:47.263866605Z
+docker exec -e EXPERIMENT=conservative -e PYTHONPATH=/srv/tutor sokrat05-conservative python3 -uB /project/docs/reports/stage-05/experiment.py
+mode=conservative exit=0 elapsed_s=47.4619887
+docker run --pull=never -d --name sokrat05-acceptance --platform linux/amd64 --network none --cpus 4 --memory 8g --memory-swap 8g --read-only --tmpfs /tmp:size=512m --mount type=bind,source=D:\Projects\Sokrat-AI,target=/stage04,readonly --mount type=bind,source=D:\Projects\Sokrat-AI,target=/project,readonly --mount type=bind,source=D:\Projects\Sokrat-AI\app,target=/srv/tutor/app,readonly --mount type=bind,source=D:\Projects\Sokrat-AI\data\prepared\train.jsonl,target=/srv/tutor/data/prepared/train.jsonl,readonly --env PYTHONUNBUFFERED=1 -e LLAMA_URL=http://127.0.0.1:8082 sokrat-stage04:q8
+none 4000000000 8589934592 2026-12-10T15:21:35.289387512Z
+docker exec -e EXPERIMENT=acceptance -e PYTHONPATH=/srv/tutor sokrat05-acceptance python3 -uB /stage04/docs/reports/stage-04/evaluate_quantizations.py
+mode=acceptance exit=0 elapsed_s=72.6795861

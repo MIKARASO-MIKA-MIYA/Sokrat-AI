@@ -1,0 +1,12 @@
+docker buildx build --platform linux/amd64 --network none --progress plain --load --tag sokrat-stage05:quality .
+build_exit=0 duration_s=29.8684958
+docker run --pull=never -d --name sokrat05-final-acceptance --platform linux/amd64 --network none --cpus 4 --memory 8g --memory-swap 8g --read-only --tmpfs /tmp:size=512m -e LLAMA_URL=http://127.0.0.1:8082 -e PYTHONUNBUFFERED=1 --mount type=bind,source=D:\Projects\Sokrat-AI,target=/stage04,readonly sokrat-stage05:quality
+none 4000000000 8589934592 2026-12-10T15:24:58.611268527Z sha256:539e50a5857e1ac8ddc6312becc9f3b4353600bf1841949ca43a905e6c67d224
+data/prepared/train.jsonl
+data/train.csv
+models/.gitkeep
+models/model.gguf
+e6ccc8d2e5ab56149ac700401042444f59b04a973ce48db4163eefbd48fac952  models/model.gguf
+6bf91665c8a74a997611d8c36fa98cedd95a637fd11b84eb4f30f5f19d23ddcc  data/prepared/train.jsonl
+docker exec -e PYTHONPATH=/srv/tutor sokrat05-final-acceptance python3 -uB /stage04/docs/reports/stage-04/evaluate_quantizations.py
+acceptance_exit=0 elapsed_s=74.0393579

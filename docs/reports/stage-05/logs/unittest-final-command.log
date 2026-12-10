@@ -1,0 +1,2 @@
+docker exec -w /project sokrat05-torch-tests python3 -uB -m unittest discover -s tests -v
+exit=0 elapsed_s=16.1048129

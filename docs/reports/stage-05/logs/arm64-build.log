@@ -1,0 +1,84 @@
+#0 building with "desktop-linux" instance using docker driver
+
+#1 [internal] load build definition from Dockerfile
+#1 transferring dockerfile: 1.08kB done
+#1 DONE 0.0s
+
+#2 [internal] load metadata for ghcr.io/pavlentiyys/ai-hackathon-base:latest@sha256:5e01116020e73c71cf9f2e17ce545cc24e8a840ff8b5e168bd5adf469ab0a11d
+#2 DONE 0.0s
+
+#3 [internal] load .dockerignore
+#3 transferring context: 329B done
+#3 DONE 0.0s
+
+#4 [ 1/12] FROM ghcr.io/pavlentiyys/ai-hackathon-base:latest@sha256:5e01116020e73c71cf9f2e17ce545cc24e8a840ff8b5e168bd5adf469ab0a11d
+#4 resolve ghcr.io/pavlentiyys/ai-hackathon-base:latest@sha256:5e01116020e73c71cf9f2e17ce545cc24e8a840ff8b5e168bd5adf469ab0a11d 0.0s done
+#4 DONE 0.0s
+
+#5 [internal] load build context
+#5 transferring context: 659B done
+#5 DONE 0.0s
+
+#6 [ 2/12] WORKDIR /srv/tutor
+#6 CACHED
+
+#7 [ 3/12] COPY requirements.txt .
+#7 CACHED
+
+#8 [ 4/12] RUN pip3 install --no-cache-dir --break-system-packages -r requirements.txt
+#8 7.439 Requirement already satisfied: fastapi>=0.110 in /usr/local/lib/python3.12/dist-packages (from -r requirements.txt (line 1)) (0.166.0)
+#8 7.476 Requirement already satisfied: uvicorn>=0.29 in /usr/local/lib/python3.12/dist-packages (from -r requirements.txt (line 2)) (0.56.0)
+#8 7.549 Requirement already satisfied: pydantic>=2.6 in /usr/local/lib/python3.12/dist-packages (from -r requirements.txt (line 3)) (2.14.4)
+#8 7.571 Requirement already satisfied: requests>=2.31 in /usr/local/lib/python3.12/dist-packages (from -r requirements.txt (line 4)) (2.34.2)
+#8 8.538 Requirement already satisfied: starlette>=1.6.0 in /usr/local/lib/python3.12/dist-packages (from fastapi>=0.110->-r requirements.txt (line 1)) (1.10.0)
+#8 8.573 Requirement already satisfied: anyio>=4.1.0 in /usr/local/lib/python3.12/dist-packages (from fastapi>=0.110->-r requirements.txt (line 1)) (4.16.0)
+#8 8.646 Requirement already satisfied: typing-extensions>=4.8.0 in /usr/local/lib/python3.12/dist-packages (from fastapi>=0.110->-r requirements.txt (line 1)) (4.16.0)
+#8 8.683 Requirement already satisfied: typing-inspection>=0.4.2 in /usr/local/lib/python3.12/dist-packages (from fastapi>=0.110->-r requirements.txt (line 1)) (0.4.5)
+#8 8.720 Requirement already satisfied: annotated-doc>=0.0.2 in /usr/local/lib/python3.12/dist-packages (from fastapi>=0.110->-r requirements.txt (line 1)) (0.0.7)
+#8 8.747 Requirement already satisfied: opentelemetry-api>=1.44.0 in /usr/local/lib/python3.12/dist-packages (from fastapi>=0.110->-r requirements.txt (line 1)) (1.46.1)
+#8 9.006 Requirement already satisfied: click>=7.0 in /usr/local/lib/python3.12/dist-packages (from uvicorn>=0.29->-r requirements.txt (line 2)) (8.5.1)
+#8 9.045 Requirement already satisfied: h11>=0.8 in /usr/local/lib/python3.12/dist-packages (from uvicorn>=0.29->-r requirements.txt (line 2)) (0.16.0)
+#8 9.225 Requirement already satisfied: annotated-types>=0.6.0 in /usr/local/lib/python3.12/dist-packages (from pydantic>=2.6->-r requirements.txt (line 3)) (0.8.0)
+#8 9.268 Requirement already satisfied: pydantic-core==2.50.5 in /usr/local/lib/python3.12/dist-packages (from pydantic>=2.6->-r requirements.txt (line 3)) (2.50.5)
+#8 9.519 Requirement already satisfied: charset_normalizer<4,>=2 in /usr/local/lib/python3.12/dist-packages (from requests>=2.31->-r requirements.txt (line 4)) (3.5.3)
+#8 9.540 Requirement already satisfied: idna<4,>=2.5 in /usr/local/lib/python3.12/dist-packages (from requests>=2.31->-r requirements.txt (line 4)) (3.21)
+#8 9.564 Requirement already satisfied: urllib3<3,>=1.26 in /usr/local/lib/python3.12/dist-packages (from requests>=2.31->-r requirements.txt (line 4)) (2.8.0)
+#8 9.583 Requirement already satisfied: certifi>=2023.5.7 in /usr/local/lib/python3.12/dist-packages (from requests>=2.31->-r requirements.txt (line 4)) (2026.11.20)
+#8 12.30 WARNING: Running pip as the 'root' user can result in broken permissions and conflicting behaviour with the system package manager. It is recommended to use a virtual environment instead: https://pip.pypa.io/warnings/venv
+#8 DONE 13.0s
+
+#9 [ 5/12] COPY app/ app/
+#9 DONE 0.1s
+
+#10 [ 6/12] COPY training/quality.py training/quality.py
+#10 DONE 0.0s
+
+#11 [ 7/12] COPY prompts/ prompts/
+#11 DONE 0.0s
+
+#12 [ 8/12] COPY data/train.csv data/train.csv
+#12 DONE 0.0s
+
+#13 [ 9/12] COPY data/prepared/train.jsonl data/prepared/train.jsonl
+#13 DONE 0.1s
+
+#14 [10/12] COPY models/ models/
+#14 DONE 2.0s
+
+#15 [11/12] COPY docker/entrypoint.sh /entrypoint.sh
+#15 DONE 0.1s
+
+#16 [12/12] RUN chmod +x /entrypoint.sh
+#16 DONE 0.2s
+
+#17 exporting to image
+#17 exporting layers
+#17 exporting layers 35.9s done
+#17 exporting manifest sha256:2b132af41488b3ec6facadab359df2952521cc16203ab4b768b3dbd962c9cfe0 0.0s done
+#17 exporting config sha256:99f252a919e34dfcab9b8349826998dbc69fa04e0884a219e1dde57e1a254575 0.0s done
+#17 exporting attestation manifest sha256:39432f7bbe75b9428e2375e714eb2e029a13b7cf919f48c2a7af877fee309178 0.0s done
+#17 exporting manifest list sha256:538bf291349ea3b9470ccbc9e6c821ae2829574484b42810eeb8b890c2cceeab 0.0s done
+#17 naming to docker.io/library/sokrat-stage05:arm64 done
+#17 DONE 36.0s
+
+View build details: docker-desktop://dashboard/build/desktop-linux/desktop-linux/lzol55ys87m54v059a26e84ec

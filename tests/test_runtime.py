@@ -89,6 +89,24 @@ class TutorTests(unittest.TestCase):
         self.assertEqual(len(result.hint_steps), 2)
         self.assertNotIn("12", result.text())
 
+    def test_repairs_unexpected_han_only_in_affected_field(self):
+        tutor = Tutor("rule")
+        generated = dict(SAFE, hint_steps=[SAFE["hint_steps"][0], "1 л = 10⁻³ м³"],
+                         check_question="Что изменится, если знак 保持不变?")
+        with patch.object(tutor.backend, "generate", return_value=json.dumps(generated)):
+            result, _ = tutor.answer(REQUEST)
+        self.assertEqual(result.diagnosis, SAFE["diagnosis"])
+        self.assertEqual(result.hint_steps, generated["hint_steps"])
+        self.assertNotEqual(result.check_question, generated["check_question"])
+
+    def test_retains_han_names_already_in_task(self):
+        tutor = Tutor("rule")
+        row = dict(REQUEST, task="Проверь сумму жителей пунктов 北京 и Алматы.")
+        generated = dict(SAFE, check_question="Какие слагаемые относятся к пункту 北京?")
+        with patch.object(tutor.backend, "generate", return_value=json.dumps(generated)):
+            result, _ = tutor.answer(row)
+        self.assertEqual(result.to_dict(), generated)
+
     def test_correct_student_is_confirmed_even_if_model_claims_an_error(self):
         tutor = Tutor("rule")
         row = dict(REQUEST, student_answer="12")

@@ -1,0 +1,19 @@
+## stage-05/quality
+ M .dockerignore
+ M Dockerfile
+ M README.md
+ M app/tutor.py
+ M docs/AI_USAGE.md
+ M tests/test_runtime.py
+?? app/retrieval.py
+?? docs/reports/model-integration/
+?? docs/reports/stage-00.1/
+?? docs/reports/stage-05/
+?? reports/
+?? tests/test_retrieval.py
+diff_check_exit=0
+models/model.gguf
+models/Sokrat-AI-Output.zip
+models/kaggle-output/gguf/model-q8_0.gguf
+94f2df35e9855bca29fa8220287a4e2aa41f4659	refs/heads/critical-fixes
+3b22898bb1e6a9713074502fb5d9b41bc775a19e	refs/heads/main
