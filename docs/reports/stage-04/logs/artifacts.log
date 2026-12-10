@@ -1,0 +1,59 @@
+{"file":"models/kaggle-output/gguf/model-q8_0.gguf","bytes":811841152,"sha256":"e6ccc8d2e5ab56149ac700401042444f59b04a973ce48db4163eefbd48fac952","verified":true}
+{"file":"models/kaggle-output/gguf/model-q4_k_m.gguf","bytes":534701696,"sha256":"80f65b2a8874237cb58d9b1306192b1493b6e247a157f75aa978b91e9b7f4d92","verified":true}
+{"file":"models/kaggle-output/gguf/model-q5_k_m.gguf","bytes":580781696,"sha256":"7cc80ed6106599cbccd39a289193073a66ffe60e43f99d2a9347ecb5b3fc5007","verified":true}
+{"file":"models/kaggle-output/merged/model.safetensors","bytes":1706030056,"sha256":"6786203093c5bbb183664f2c01b3c8a8f854fcf2dc4b322dfd04deeaca8d31b4","verified":true}
+{"file":"models/kaggle-output/train/adapter/adapter_model.safetensors","bytes":44148800,"sha256":"1d74f0be1a0c8ebb96598a6e31e5bf171c24cd53dba3b927987670e2b721cf22","verified":true}
+{"file":"models/kaggle-output/train/checkpoints/checkpoint-103/adapter_model.safetensors","bytes":44148800,"sha256":"1d74f0be1a0c8ebb96598a6e31e5bf171c24cd53dba3b927987670e2b721cf22","verified":true}
+E778CA8DEAD4F1EA30271B53E0BEAE27FB930B2635AC6A941C2E0084A1310D44 adapter_model.safetensors
+8A2D85DE67F5954613BDF43CD5CB3BAFD3E779EF7BBB2A1F0F23CD6A4E8C9B4E train.csv
+5ECEFCBEDDEE0D0D1C3FE2A996FFEC95B9861F2573033DD0220CCAF5C33270BA check.csv
+6BF91665C8A74A997611D8C36FA98CEDD95A637FD11B84EB4F30F5F19D23DDCC train.jsonl
+A304C08BD4F511BDB5A6337C69E85E4AA5CAA1C4666792ACD109A677452CB7B5 validation.jsonl
+{
+  "git_commit": "78c56b2e2f4c14b0e365da3a253f0d135a17a6a0",
+  "torch": "2.9.1+cu126",
+  "cuda": "12.6",
+  "transformers": "5.3.0",
+  "peft": "0.19.1",
+  "accelerate": "1.12.0",
+  "gpu": [
+    {
+      "name": "Tesla T4",
+      "capability": [
+        7,
+        5
+      ]
+    },
+    {
+      "name": "Tesla T4",
+      "capability": [
+        7,
+        5
+      ]
+    }
+  ]
+}
+phase
+device
+world_size
+prepared_splits
+training_rows_used
+validation_rows_used
+steps
+best_checkpoint
+best_validation_loss
+training
+validation
+history
+overfit_check
+workers
+Tesla T4, 580.178.04, 15360 MiB
+Tesla T4, 580.178.04, 15360 MiB
+
+{"eval_loss": 1.9499764442443848, "eval_runtime": 53.6424, "eval_samples_per_second": 6.581, "eval_steps_per_second": 3.3, "epoch": 1.0, "step": 103, "phase_seconds": 1487.669313243}
+{"eval_loss": 2.360792875289917, "eval_runtime": 54.2283, "eval_samples_per_second": 6.51, "eval_steps_per_second": 3.264, "epoch": 2.0, "step": 206, "phase_seconds": 2961.520813976}
+{"eval_loss": 2.448732614517212, "eval_runtime": 52.6268, "eval_samples_per_second": 6.708, "eval_steps_per_second": 3.363, "epoch": 3.0, "step": 309, "phase_seconds": 4415.093695379001}
+{"train_runtime": 4414.5194, "train_samples_per_second": 1.11, "train_steps_per_second": 0.07, "total_flos": 6542474538647552.0, "train_loss": 0.3827166672566948, "epoch": 3.0, "step": 309, "phase_seconds": 4415.5750061730005}
+{"selected_eval_loss": 1.9499764442443848, "selected_eval_runtime": 53.1573, "selected_eval_samples_per_second": 6.641, "selected_eval_steps_per_second": 3.33, "epoch": 3.0, "step": 309, "phase_seconds": 4468.801131997}
+elapsed_seconds=4.2881665 exit=0
+

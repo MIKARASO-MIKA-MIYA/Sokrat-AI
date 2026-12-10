@@ -1,0 +1,5 @@
+baseline {"raw_valid": 8, "unchanged": 0, "repaired": 7, "fallback": 9, "length": 8, "raw_text_scan_leak": 6, "parsed_raw_scan_leak": 4, "served_scan_leak": 0, "repeated_steps": 0} max_s 7.7623 median_engine_tokens_per_wall_s 35.315701616439526
+q4_k_m {"raw_valid": 16, "unchanged": 15, "repaired": 1, "fallback": 0, "length": 0, "raw_text_scan_leak": 0, "parsed_raw_scan_leak": 0, "served_scan_leak": 0, "repeated_steps": 0} max_s 4.200983148000006 median_engine_tokens_per_wall_s 43.00844425391442
+q5_k_m {"raw_valid": 16, "unchanged": 16, "repaired": 0, "fallback": 0, "length": 0, "raw_text_scan_leak": 0, "parsed_raw_scan_leak": 0, "served_scan_leak": 0, "repeated_steps": 0} max_s 5.1460786460000065 median_engine_tokens_per_wall_s 39.62991692264493
+q8_0 {"raw_valid": 16, "unchanged": 16, "repaired": 0, "fallback": 0, "length": 0, "raw_text_scan_leak": 0, "parsed_raw_scan_leak": 0, "served_scan_leak": 0, "repeated_steps": 0} max_s 7.103756607000037 median_engine_tokens_per_wall_s 29.50692272350397
+exit=0 elapsed_s=0.5477765

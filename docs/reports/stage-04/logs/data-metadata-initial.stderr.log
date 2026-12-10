@@ -1,0 +1,10 @@
+Traceback (most recent call last):
+  File "<stdin>", line 24, in <module>
+  File "C:\Users\adilm\AppData\Local\Python\pythoncore-3.15-64\Lib\collections\__init__.py", line 617, in __init__
+    self.update(iterable, **kwds)
+    ~~~~~~~~~~~^^^^^^^^^^^^^^^^^^
+  File "C:\Users\adilm\AppData\Local\Python\pythoncore-3.15-64\Lib\collections\__init__.py", line 707, in update
+    _count_elements(self, iterable)
+    ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^
+  File "<stdin>", line 24, in <genexpr>
+KeyError: 'input'

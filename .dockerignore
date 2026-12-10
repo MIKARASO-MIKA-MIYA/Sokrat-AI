@@ -10,6 +10,7 @@
 !data/
 !data/train.csv
 !models/
+models/**
 !models/.gitkeep
 !models/model.gguf
 !docker/

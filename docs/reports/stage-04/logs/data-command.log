@@ -1,0 +1,1 @@
+command=python -X utf8 -uB - with training.prepare and training.validate; exit=0; elapsed_s=5.1946736

@@ -1,0 +1,7 @@
+Traceback (most recent call last):
+  File "/stage04/docs/reports/stage-04/evaluate_quantizations.py", line 118, in <module>
+    main()
+  File "/stage04/docs/reports/stage-04/evaluate_quantizations.py", line 98, in main
+    "leak_guard_flags": leak_reasons(text, inputs), "leak_official": bool(leaks_answer(text, row["correct_answer"])),
+                        ^^^^^^^^^^^^^^^^^^^^^^^^^^
+TypeError: leak_reasons() missing 1 required positional argument: 'task'

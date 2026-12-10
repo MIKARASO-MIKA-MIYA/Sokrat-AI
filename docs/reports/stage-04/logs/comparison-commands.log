@@ -1,0 +1,269 @@
+**********************
+PowerShell transcript start
+Start time: 20261210192343
+Username: ASUS\adilm
+RunAs User: ASUS\adilm
+Configuration Name: 
+Machine: ASUS (Microsoft Windows NT 10.0.26300.0)
+Host Application: C:\Program Files\WindowsApps\OpenAI.CodexPrimaryRuntime.v26-1123-915-0_26.1123.915.0_x64__3k8sg7r9htsxt\dependencies\native\powershell\pwsh.dll -Command try { [Console]::OutputEncoding=[System.Text.Encoding]::UTF8 } catch {}
+$ErrorActionPreference='Stop'
+$repo=(Get-Location).Path
+$log=Join-Path $repo 'docs/reports/stage-04/logs'
+foreach($old in Get-ChildItem $log -File | Where-Object { $_.Name -match '^(q[458]|comparison)' }) { Rename-Item -LiteralPath $old.FullName -NewName ("harness-first-" + $old.Name) }
+Set-Content docs/reports/stage-04/evaluate_quantizations.py -Encoding utf8 -Value @'
+import csv
+import json
+import os
+import statistics
+import threading
+import time
+from collections import Counter
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
+
+import requests
+from app.leak import leaks_answer
+from app.tutor import RuleBackend, parse_answer
+from training.quality import has_language, leak_reasons
+
+ROOT = Path("/stage04")
+ENGINE = "http://127.0.0.1:8081"
+API = "http://127.0.0.1:8000"
+IDS = "24 31 56 74 28 34 79 99 59 22 23 77 9 53 94 100".split()
+CAPTURE = []
+
+class TraceProxy(BaseHTTPRequestHandler):
+    def do_GET(self):
+        self.forward()
+
+    def do_POST(self):
+        self.forward()
+
+    def forward(self):
+        body = self.rfile.read(int(self.headers.get("Content-Length", "0")))
+        try:
+            response = requests.request(self.command, ENGINE + self.path, data=body,
+                                        headers={"Content-Type": "application/json"}, timeout=35)
+            if self.command == "POST":
+                CAPTURE.append(response.json())
+            self.send_response(response.status_code)
+            self.end_headers()
+            self.wfile.write(response.content)
+        except (requests.RequestException, OSError, ValueError) as error:
+            print(json.dumps({"proxy_error": str(error)}), flush=True)
+
+    def log_message(self, *args):
+        pass
+
+def read_cgroup(name):
+    path = Path("/sys/fs/cgroup") / name
+    return path.read_text().strip() if path.exists() else None
+
+def await_api():
+    end = time.monotonic() + 55
+    while time.monotonic() < end:
+        try:
+            if requests.get(API + "/health", timeout=1).status_code == 200:
+                return
+        except requests.RequestException:
+            pass
+        time.sleep(0.15)
+    raise RuntimeError("API not ready in 55 seconds")
+
+def main():
+    started = time.monotonic()
+    proxy = ThreadingHTTPServer(("127.0.0.1", 8082), TraceProxy)
+    threading.Thread(target=proxy.serve_forever, daemon=True).start()
+    await_api()
+    print(json.dumps({"ready_after_exec_s": time.monotonic() - started, "cpu.max": read_cgroup("cpu.max"),
+                      "memory.max": read_cgroup("memory.max"), "memory.swap.max": read_cgroup("memory.swap.max"),
+                      "interfaces": os.listdir("/sys/class/net")}))
+    with (ROOT / "data/check.csv").open(encoding="utf-8", newline="") as stream:
+        tasks = {row["id"]: row for row in csv.DictReader(stream)}
+    results = []
+    for task_id in IDS:
+        row = tasks[task_id]
+        inputs = {key: row[key] for key in ("id", "language", "subject", "task", "student_answer", "correct_answer")}
+        CAPTURE.clear()
+        start = time.monotonic()
+        try:
+            response = requests.post(API + "/tutor", json=inputs, timeout=30)
+            status, body = response.status_code, response.text
+        except requests.RequestException as error:
+            status, body = None, str(error)
+        elapsed = time.monotonic() - start
+        completion = CAPTURE[-1] if CAPTURE else {}
+        choice = (completion.get("choices") or [{}])[0]
+        raw = choice.get("message", {}).get("content") or ""
+        served = parse_answer(body)
+        parsed = parse_answer(raw)
+        fallback = RuleBackend().answer(inputs).to_dict()
+        output = served.to_dict() if served else None
+        text = served.text() if served else ""
+        used = "full_fallback" if output == fallback else (
+            "unchanged_model" if parsed and parsed.to_dict() == output else "repaired" if output else "invalid")
+        info = {"input": inputs, "reference": {k: row[k] for k in ("ref_diagnosis", "ref_hints", "ref_check")},
+                "correct": row["is_correct"], "http_status": status, "latency_s": elapsed,
+                "raw": raw, "raw_json_contract": parsed is not None, "finish_reason": choice.get("finish_reason"),
+                "usage": completion.get("usage"), "timings": completion.get("timings"), "answer": output,
+                "kind": used, "error_or_invalid_body": body if served is None else None,
+                "language_ok": bool(served and has_language(text, inputs["language"])),
+                "leak_guard_flags": leak_reasons(output or {}, row["correct_answer"], row["task"]) if output else [],
+                "leak_official": row["is_correct"] != "true" and leaks_answer(text, row["correct_answer"], row["task"]),
+                "raw_leak_guard_flags": leak_reasons(parsed.to_dict() if parsed else {"diagnosis": raw, "hint_steps": [], "check_question": ""},
+                                                      row["correct_answer"], row["task"]), "memory_current_bytes": read_cgroup("memory.current")}
+        print(json.dumps(info, ensure_ascii=False), flush=True)
+        results.append(info)
+    latencies = sorted(x["latency_s"] for x in results)
+    print(json.dumps({"summary": True, "counts": dict(Counter(x["kind"] for x in results)),
+                      "finish_reasons": dict(Counter(x["finish_reason"] for x in results)),
+                      "raw_json_contract": sum(x["raw_json_contract"] for x in results),
+                      "api_json_contract": sum(x["answer"] is not None for x in results),
+                      "language_ok": sum(x["language_ok"] for x in results),
+                      "raw_guard_flags": sum(bool(x["raw_leak_guard_flags"]) for x in results),
+                      "guard_flags": sum(bool(x["leak_guard_flags"]) for x in results),
+                      "official_leaks": sum(x["leak_official"] for x in results),
+                      "missing_upstream_completion": sum(x["usage"] is None for x in results),
+                      "client_timeouts": sum(x["http_status"] is None for x in results),
+                      "mean_s": statistics.mean(latencies), "p50_s": statistics.median(latencies),
+                      "p95_s": latencies[-1], "max_s": latencies[-1], "memory_peak_bytes": read_cgroup("memory.peak"),
+                      "memory_events": read_cgroup("memory.events"), "total_s": time.monotonic() - started}), flush=True)
+
+if __name__ == "__main__":
+    main()
+'@
+Start-Transcript "$log/comparison-commands.log"
+try {
+ foreach($quant in 'q4_k_m','q5_k_m','q8_0'){
+   $name="sokrat04-$($quant -replace '_','-')"
+   $file="$repo\models\kaggle-output\gguf\model-$quant.gguf"
+   $watch=[Diagnostics.Stopwatch]::StartNew()
+   $launch=@('run','--pull=never','-d','--name',$name,'--platform','linux/amd64','--network','none','--cpus','4','--memory','8g','--memory-swap','8g','--read-only','--tmpfs','/tmp:size=512m','-e','LLAMA_URL=http://127.0.0.1:8082','-e','PYTHONUNBUFFERED=1','--mount',"type=bind,source=$file,target=/srv/tutor/models/model.gguf,readonly",'--mount',"type=bind,source=$repo,target=/stage04,readonly",'sokrat-critical:amd64')
+   "docker $($launch -join ' ')"
+   & docker @launch
+   if($LASTEXITCODE -ne 0){throw "docker run exit=$LASTEXITCODE"}
+   try {
+     "docker exec -e PYTHONPATH=/srv/tutor $name python3 -uB /stage04/docs/reports/stage-04/evaluate_quantizations.py"
+     docker exec -e PYTHONPATH=/srv/tutor $name python3 -uB /stage04/docs/reports/stage-04/evaluate_quantizations.py > "$log/$quant.jsonl" 2> "$log/$quant.stderr.log"
+     $exit=$LASTEXITCODE
+     "quant=$quant exit_code=$exit wall_seconds=$($watch.Elapsed.TotalSeconds)"
+     docker logs --timestamps $name *> "$log/$quant.docker.log"
+     docker inspect --format '{{.HostConfig.NetworkMode}} {{.HostConfig.NanoCpus}} {{.HostConfig.Memory}} {{.HostConfig.MemorySwap}} {{.State.OOMKilled}} {{.Image}} {{.State.StartedAt}}' $name
+     Get-Content "$log/$quant.jsonl" -Tail 1
+     if($exit -ne 0){throw "Harness exit=$exit"}
+   } finally { docker stop $name }
+ }
+} finally {Stop-Transcript}
+
+Process ID: 32804
+PSVersion: 7.6.9
+PSEdition: Core
+GitCommitId: 7.6.9
+OS: Microsoft Windows 10.0.26300
+Platform: Win32NT
+PSCompatibleVersions: 1.0, 2.0, 3.0, 4.0, 5.0, 5.1, 6.0, 7.0
+PSRemotingProtocolVersion: 2.4
+SerializationVersion: 1.1.0.1
+WSManStackVersion: 3.0
+**********************
+Transcript started, output file is D:\Projects\Sokrat-AI\docs\reports\stage-04\logs/comparison-commands.log
+docker run --pull=never -d --name sokrat04-q4-k-m --platform linux/amd64 --network none --cpus 4 --memory 8g --memory-swap 8g --read-only --tmpfs /tmp:size=512m -e LLAMA_URL=http://127.0.0.1:8082 -e PYTHONUNBUFFERED=1 --mount type=bind,source=D:\Projects\Sokrat-AI\models\kaggle-output\gguf\model-q4_k_m.gguf,target=/srv/tutor/models/model.gguf,readonly --mount type=bind,source=D:\Projects\Sokrat-AI,target=/stage04,readonly sokrat-critical:amd64
+
+docker exec -e PYTHONPATH=/srv/tutor sokrat04-q4-k-m python3 -uB /stage04/docs/reports/stage-04/evaluate_quantizations.py
+quant=q4_k_m exit_code=0 wall_seconds=58.0450612
+>> ParameterBinding(Out-File): name="InputObject"; value="2026-12-10T14:23:50.943708549Z INFO:     127.0.0.1:52348 - "GET /health HTTP/1.1" 200 OK"
+2026-12-10T14:23:50.854503783Z INFO:     Started server process [1]
+>> ParameterBinding(Out-File): name="InputObject"; value="2026-12-10T14:23:50.854503783Z INFO:     Started server process [1]"
+2026-12-10T14:23:50.854546897Z INFO:     Waiting for application startup.
+>> ParameterBinding(Out-File): name="InputObject"; value="2026-12-10T14:23:50.854546897Z INFO:     Waiting for application startup."
+2026-12-10T14:23:50.854920042Z INFO:     Application startup complete.
+>> ParameterBinding(Out-File): name="InputObject"; value="2026-12-10T14:23:50.854920042Z INFO:     Application startup complete."
+2026-12-10T14:23:50.855164988Z INFO:     Uvicorn running on http://0.0.0.0:8000 (Press CTRL+C to quit)
+>> ParameterBinding(Out-File): name="InputObject"; value="2026-12-10T14:23:50.855164988Z INFO:     Uvicorn running on http://0.0.0.0:8000 (Press CTRL+C to quit)"
+PS>ParameterBinding(Out-File): name="InputObject"; value="2026-12-10T14:23:54.927666296Z INFO:     127.0.0.1:52360 - "POST /tutor HTTP/1.1" 200 OK"
+>> ParameterBinding(Out-File): name="InputObject"; value="2026-12-10T14:23:58.614934317Z INFO:     127.0.0.1:55892 - "POST /tutor HTTP/1.1" 200 OK"
+>> ParameterBinding(Out-File): name="InputObject"; value="2026-12-10T14:24:01.312544334Z INFO:     127.0.0.1:55900 - "POST /tutor HTTP/1.1" 200 OK"
+>> ParameterBinding(Out-File): name="InputObject"; value="2026-12-10T14:24:04.533342650Z INFO:     127.0.0.1:55910 - "POST /tutor HTTP/1.1" 200 OK"
+>> ParameterBinding(Out-File): name="InputObject"; value="2026-12-10T14:24:07.993378711Z INFO:     127.0.0.1:54982 - "POST /tutor HTTP/1.1" 200 OK"
+>> ParameterBinding(Out-File): name="InputObject"; value="2026-12-10T14:24:10.397961491Z INFO:     127.0.0.1:54998 - "POST /tutor HTTP/1.1" 200 OK"
+>> ParameterBinding(Out-File): name="InputObject"; value="2026-12-10T14:24:12.770764302Z INFO:     127.0.0.1:55008 - "POST /tutor HTTP/1.1" 200 OK"
+>> ParameterBinding(Out-File): name="InputObject"; value="2026-12-10T14:24:15.626672191Z INFO:     127.0.0.1:55012 - "POST /tutor HTTP/1.1" 200 OK"
+>> ParameterBinding(Out-File): name="InputObject"; value="2026-12-10T14:24:19.377956280Z INFO:     127.0.0.1:56820 - "POST /tutor HTTP/1.1" 200 OK"
+>> ParameterBinding(Out-File): name="InputObject"; value="2026-12-10T14:24:23.266309564Z INFO:     127.0.0.1:56822 - "POST /tutor HTTP/1.1" 200 OK"
+>> ParameterBinding(Out-File): name="InputObject"; value="2026-12-10T14:24:25.140182997Z INFO:     127.0.0.1:56830 - "POST /tutor HTTP/1.1" 200 OK"
+>> ParameterBinding(Out-File): name="InputObject"; value="2026-12-10T14:24:28.066894764Z INFO:     127.0.0.1:52094 - "POST /tutor HTTP/1.1" 200 OK"
+>> ParameterBinding(Out-File): name="InputObject"; value="2026-12-10T14:24:31.830659696Z INFO:     127.0.0.1:52106 - "POST /tutor HTTP/1.1" 200 OK"
+>> ParameterBinding(Out-File): name="InputObject"; value="2026-12-10T14:24:36.032735726Z INFO:     127.0.0.1:52120 - "POST /tutor HTTP/1.1" 200 OK"
+>> ParameterBinding(Out-File): name="InputObject"; value="2026-12-10T14:24:39.804092026Z INFO:     127.0.0.1:57806 - "POST /tutor HTTP/1.1" 200 OK"
+>> ParameterBinding(Out-File): name="InputObject"; value="2026-12-10T14:24:41.590899060Z INFO:     127.0.0.1:57808 - "POST /tutor HTTP/1.1" 200 OK"
+
+{"summary": true, "counts": {"unchanged_model": 15, "repaired": 1}, "finish_reasons": {"stop": 16}, "raw_json_contract": 16, "api_json_contract": 16, "language_ok": 16, "raw_guard_flags": 0, "guard_flags": 0, "official_leaks": 0, "missing_upstream_completion": 0, "client_timeouts": 0, "mean_s": 3.1644452511250005, "p50_s": 3.3397022610000136, "p95_s": 4.200983148000006, "max_s": 4.200983148000006, "memory_peak_bytes": "1919066112", "memory_events": "low 0\nhigh 0\nmax 0\noom 0\noom_kill 0\noom_group_kill 0", "total_s": 57.172309004}
+
+docker run --pull=never -d --name sokrat04-q5-k-m --platform linux/amd64 --network none --cpus 4 --memory 8g --memory-swap 8g --read-only --tmpfs /tmp:size=512m -e LLAMA_URL=http://127.0.0.1:8082 -e PYTHONUNBUFFERED=1 --mount type=bind,source=D:\Projects\Sokrat-AI\models\kaggle-output\gguf\model-q5_k_m.gguf,target=/srv/tutor/models/model.gguf,readonly --mount type=bind,source=D:\Projects\Sokrat-AI,target=/stage04,readonly sokrat-critical:amd64
+
+docker exec -e PYTHONPATH=/srv/tutor sokrat04-q5-k-m python3 -uB /stage04/docs/reports/stage-04/evaluate_quantizations.py
+quant=q5_k_m exit_code=0 wall_seconds=59.9605485
+>> ParameterBinding(Out-File): name="InputObject"; value="2026-12-10T14:24:50.065506851Z INFO:     127.0.0.1:34254 - "GET /health HTTP/1.1" 200 OK"
+2026-12-10T14:24:49.952678256Z INFO:     Started server process [1]
+>> ParameterBinding(Out-File): name="InputObject"; value="2026-12-10T14:24:49.952678256Z INFO:     Started server process [1]"
+2026-12-10T14:24:49.952720130Z INFO:     Waiting for application startup.
+>> ParameterBinding(Out-File): name="InputObject"; value="2026-12-10T14:24:49.952720130Z INFO:     Waiting for application startup."
+2026-12-10T14:24:49.953240281Z INFO:     Application startup complete.
+>> ParameterBinding(Out-File): name="InputObject"; value="2026-12-10T14:24:49.953240281Z INFO:     Application startup complete."
+2026-12-10T14:24:49.953451995Z INFO:     Uvicorn running on http://0.0.0.0:8000 (Press CTRL+C to quit)
+>> ParameterBinding(Out-File): name="InputObject"; value="2026-12-10T14:24:49.953451995Z INFO:     Uvicorn running on http://0.0.0.0:8000 (Press CTRL+C to quit)"
+PS>ParameterBinding(Out-File): name="InputObject"; value="2026-12-10T14:24:53.559132670Z INFO:     127.0.0.1:34260 - "POST /tutor HTTP/1.1" 200 OK"
+>> ParameterBinding(Out-File): name="InputObject"; value="2026-12-10T14:24:57.889108229Z INFO:     127.0.0.1:34272 - "POST /tutor HTTP/1.1" 200 OK"
+>> ParameterBinding(Out-File): name="InputObject"; value="2026-12-10T14:25:01.136270210Z INFO:     127.0.0.1:47342 - "POST /tutor HTTP/1.1" 200 OK"
+>> ParameterBinding(Out-File): name="InputObject"; value="2026-12-10T14:25:04.014538408Z INFO:     127.0.0.1:47356 - "POST /tutor HTTP/1.1" 200 OK"
+>> ParameterBinding(Out-File): name="InputObject"; value="2026-12-10T14:25:06.714884325Z INFO:     127.0.0.1:39858 - "POST /tutor HTTP/1.1" 200 OK"
+>> ParameterBinding(Out-File): name="InputObject"; value="2026-12-10T14:25:11.861094017Z INFO:     127.0.0.1:39862 - "POST /tutor HTTP/1.1" 200 OK"
+>> ParameterBinding(Out-File): name="InputObject"; value="2026-12-10T14:25:14.353715395Z INFO:     127.0.0.1:39876 - "POST /tutor HTTP/1.1" 200 OK"
+>> ParameterBinding(Out-File): name="InputObject"; value="2026-12-10T14:25:16.950803334Z INFO:     127.0.0.1:33274 - "POST /tutor HTTP/1.1" 200 OK"
+>> ParameterBinding(Out-File): name="InputObject"; value="2026-12-10T14:25:20.543045748Z INFO:     127.0.0.1:33282 - "POST /tutor HTTP/1.1" 200 OK"
+>> ParameterBinding(Out-File): name="InputObject"; value="2026-12-10T14:25:24.456771181Z INFO:     127.0.0.1:33292 - "POST /tutor HTTP/1.1" 200 OK"
+>> ParameterBinding(Out-File): name="InputObject"; value="2026-12-10T14:25:26.453913251Z INFO:     127.0.0.1:53400 - "POST /tutor HTTP/1.1" 200 OK"
+>> ParameterBinding(Out-File): name="InputObject"; value="2026-12-10T14:25:29.823036082Z INFO:     127.0.0.1:53412 - "POST /tutor HTTP/1.1" 200 OK"
+>> ParameterBinding(Out-File): name="InputObject"; value="2026-12-10T14:25:34.308284752Z INFO:     127.0.0.1:53418 - "POST /tutor HTTP/1.1" 200 OK"
+>> ParameterBinding(Out-File): name="InputObject"; value="2026-12-10T14:25:37.833677466Z INFO:     127.0.0.1:45206 - "POST /tutor HTTP/1.1" 200 OK"
+>> ParameterBinding(Out-File): name="InputObject"; value="2026-12-10T14:25:40.831425960Z INFO:     127.0.0.1:45208 - "POST /tutor HTTP/1.1" 200 OK"
+>> ParameterBinding(Out-File): name="InputObject"; value="2026-12-10T14:25:42.447093789Z INFO:     127.0.0.1:45212 - "POST /tutor HTTP/1.1" 200 OK"
+
+{"summary": true, "counts": {"unchanged_model": 16}, "finish_reasons": {"stop": 16}, "raw_json_contract": 16, "api_json_contract": 16, "language_ok": 16, "raw_guard_flags": 0, "guard_flags": 0, "official_leaks": 0, "missing_upstream_completion": 0, "client_timeouts": 0, "mean_s": 3.2712927893750052, "p50_s": 3.30749124350001, "p95_s": 5.1460786460000065, "max_s": 5.1460786460000065, "memory_peak_bytes": "1746006016", "memory_events": "low 0\nhigh 0\nmax 0\noom 0\noom_kill 0\noom_group_kill 0", "total_s": 59.206423443999995}
+
+docker run --pull=never -d --name sokrat04-q8-0 --platform linux/amd64 --network none --cpus 4 --memory 8g --memory-swap 8g --read-only --tmpfs /tmp:size=512m -e LLAMA_URL=http://127.0.0.1:8082 -e PYTHONUNBUFFERED=1 --mount type=bind,source=D:\Projects\Sokrat-AI\models\kaggle-output\gguf\model-q8_0.gguf,target=/srv/tutor/models/model.gguf,readonly --mount type=bind,source=D:\Projects\Sokrat-AI,target=/stage04,readonly sokrat-critical:amd64
+
+docker exec -e PYTHONPATH=/srv/tutor sokrat04-q8-0 python3 -uB /stage04/docs/reports/stage-04/evaluate_quantizations.py
+quant=q8_0 exit_code=0 wall_seconds=77.941653
+2026-12-10T14:25:53.503850596Z INFO:     Started server process [1]
+>> ParameterBinding(Out-File): name="InputObject"; value="2026-12-10T14:25:53.503850596Z INFO:     Started server process [1]"
+PS>ParameterBinding(Out-File): name="InputObject"; value="2026-12-10T14:25:53.542815242Z INFO:     127.0.0.1:41784 - "GET /health HTTP/1.1" 200 OK"
+>> ParameterBinding(Out-File): name="InputObject"; value="2026-12-10T14:25:58.191227544Z INFO:     127.0.0.1:41792 - "POST /tutor HTTP/1.1" 200 OK"
+2026-12-10T14:25:53.503924521Z INFO:     Waiting for application startup.
+>> ParameterBinding(Out-File): name="InputObject"; value="2026-12-10T14:25:53.503924521Z INFO:     Waiting for application startup."
+PS>ParameterBinding(Out-File): name="InputObject"; value="2026-12-10T14:26:03.299088243Z INFO:     127.0.0.1:48594 - "POST /tutor HTTP/1.1" 200 OK"
+2026-12-10T14:25:53.504569577Z INFO:     Application startup complete.
+>> ParameterBinding(Out-File): name="InputObject"; value="2026-12-10T14:25:53.504569577Z INFO:     Application startup complete."
+2026-12-10T14:25:53.504732266Z INFO:     Uvicorn running on http://0.0.0.0:8000 (Press CTRL+C to quit)
+>> ParameterBinding(Out-File): name="InputObject"; value="2026-12-10T14:25:53.504732266Z INFO:     Uvicorn running on http://0.0.0.0:8000 (Press CTRL+C to quit)"
+PS>ParameterBinding(Out-File): name="InputObject"; value="2026-12-10T14:26:07.721868079Z INFO:     127.0.0.1:48606 - "POST /tutor HTTP/1.1" 200 OK"
+>> ParameterBinding(Out-File): name="InputObject"; value="2026-12-10T14:26:11.722171550Z INFO:     127.0.0.1:54130 - "POST /tutor HTTP/1.1" 200 OK"
+>> ParameterBinding(Out-File): name="InputObject"; value="2026-12-10T14:26:15.980118829Z INFO:     127.0.0.1:54140 - "POST /tutor HTTP/1.1" 200 OK"
+>> ParameterBinding(Out-File): name="InputObject"; value="2026-12-10T14:26:20.277672847Z INFO:     127.0.0.1:59108 - "POST /tutor HTTP/1.1" 200 OK"
+>> ParameterBinding(Out-File): name="InputObject"; value="2026-12-10T14:26:24.442042309Z INFO:     127.0.0.1:59118 - "POST /tutor HTTP/1.1" 200 OK"
+>> ParameterBinding(Out-File): name="InputObject"; value="2026-12-10T14:26:27.908035957Z INFO:     127.0.0.1:40878 - "POST /tutor HTTP/1.1" 200 OK"
+>> ParameterBinding(Out-File): name="InputObject"; value="2026-12-10T14:26:31.322923781Z INFO:     127.0.0.1:40892 - "POST /tutor HTTP/1.1" 200 OK"
+>> ParameterBinding(Out-File): name="InputObject"; value="2026-12-10T14:26:36.152591845Z INFO:     127.0.0.1:40898 - "POST /tutor HTTP/1.1" 200 OK"
+>> ParameterBinding(Out-File): name="InputObject"; value="2026-12-10T14:26:38.944810501Z INFO:     127.0.0.1:54192 - "POST /tutor HTTP/1.1" 200 OK"
+>> ParameterBinding(Out-File): name="InputObject"; value="2026-12-10T14:26:44.459869563Z INFO:     127.0.0.1:54196 - "POST /tutor HTTP/1.1" 200 OK"
+>> ParameterBinding(Out-File): name="InputObject"; value="2026-12-10T14:26:51.564721345Z INFO:     127.0.0.1:50878 - "POST /tutor HTTP/1.1" 200 OK"
+>> ParameterBinding(Out-File): name="InputObject"; value="2026-12-10T14:26:56.349830908Z INFO:     127.0.0.1:50880 - "POST /tutor HTTP/1.1" 200 OK"
+>> ParameterBinding(Out-File): name="InputObject"; value="2026-12-10T14:26:59.169796081Z INFO:     127.0.0.1:40930 - "POST /tutor HTTP/1.1" 200 OK"
+>> ParameterBinding(Out-File): name="InputObject"; value="2026-12-10T14:27:01.433836624Z INFO:     127.0.0.1:40942 - "POST /tutor HTTP/1.1" 200 OK"
+
+{"summary": true, "counts": {"unchanged_model": 16}, "finish_reasons": {"stop": 16}, "raw_json_contract": 16, "api_json_contract": 16, "language_ok": 16, "raw_guard_flags": 0, "guard_flags": 0, "official_leaks": 0, "missing_upstream_completion": 0, "client_timeouts": 0, "mean_s": 4.242159444750008, "p50_s": 4.276943700000004, "p95_s": 7.103756607000037, "max_s": 7.103756607000037, "memory_peak_bytes": "1970307072", "memory_events": "low 0\nhigh 0\nmax 0\noom 0\noom_kill 0\noom_group_kill 0", "total_s": 77.149482347}
+
+**********************
+PowerShell transcript end
+End time: 20261210192702
+**********************

@@ -1,0 +1,2 @@
+docker run --pull=never --rm --platform linux/amd64 --network none --cpus 2 --memory 2g --read-only --tmpfs /tmp:size=512m --mount type=bind,source=D:\Projects\Sokrat-AI,target=/stage04,readonly -w /stage04 --entrypoint python3 sokrat-critical:amd64 -uB -m unittest discover -s tests -v
+exit_code=0 elapsed_seconds=8.4940823

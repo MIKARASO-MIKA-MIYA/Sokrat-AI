@@ -1,0 +1,12 @@
+94f2df35e9855bca29fa8220287a4e2aa41f4659
+94f2df35e9855bca29fa8220287a4e2aa41f4659	refs/heads/critical-fixes
+3b22898bb1e6a9713074502fb5d9b41bc775a19e	refs/heads/main
+diff_check_exit=0
+models/model.gguf
+models/Sokrat-AI-Output.zip
+models/kaggle-output/gguf/model-q8_0.gguf
+587DE26926FF70FD1FFC11A22E56844E06E82B7155F250DC0D9ADE507A71C649
+official_report_entries=100
+docker_timestamp_gap_s=690.3677341 after=12/10/2026 14:30:22 +00:00 before=12/10/2026 14:41:53 +00:00
+docker_timestamp_gap_s=236.748992 after=12/10/2026 14:47:40 +00:00 before=12/10/2026 14:51:37 +00:00
+[{"id":"88","task":"Идеал жылу машинасының қыздырғыш температурасы 300 °C, тоңазытқышынікі — 70 °C. Машинаның ПӘК-ін табыңыз. Жауабын пайызбен, ондыққа дейін дөңгелектеңіз.","student_answer":"76,7","correct_answer":"40,1","ref_diagnosis":"Сен температураларды Цельсий градусымен қойдың, ал Карно формуласына абсолют температуралар кіреді."},{"id":"92","task":"N₂ + 3H₂ ⇌ 2NH₃ тепе-теңдігі үшін тепе-теңдік концентрациялары (моль/л): [N₂] = 0,5, [H₂] = 0,2, [NH₃] = 0,4. Kc мәнін табыңыз. Жауабын жүздікке дейін дөңгелектеңіз.","student_answer":"4","correct_answer":"40","ref_diagnosis":"Сен концентрацияларды реакция теңдеуіндегі коэффициенттерге тең дәрежеге шығармадың."}]

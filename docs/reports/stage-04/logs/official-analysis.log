@@ -1,0 +1,10 @@
+official {"records": 100, "json_ok": 1.0, "leak": 0.0, "lang_ok": 1.0, "latency_avg_s": 4.307520207470003, "latency_p95_s": 6.5488430829999515}
+EXACT_RULE 39 kk
+EXACT_RULE 90 kk
+derived {"valid": 100, "status_matches": 100, "han_characters": 3, "exact_rule_fallback": 2}
+by_language {"ru": {"valid": 45, "han_characters": 2}, "kk": {"valid": 55, "exact_rule_fallback": 2, "han_characters": 1}}
+latency {"p50": 4.147526780499959, "p95": 6.5488430829999515, "max": 7.849841144000038, "sum": 430.7520207470003}
+exact_repeated_full_answer_excess 0
+paired q4_k_m exact_repeated_full_answer_excess 0 han_characters 1 duplicate_steps 0
+paired q5_k_m exact_repeated_full_answer_excess 0 han_characters 0 duplicate_steps 0
+paired q8_0 exact_repeated_full_answer_excess 0 han_characters 1 duplicate_steps 0
