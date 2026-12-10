@@ -62,13 +62,13 @@
     },
     {
       "path": "logs/data-audit.json",
-      "bytes": 166974,
-      "sha256": "0bd451e469b8efca87217d3042ad93390d7317aac7593cf3109ebf90a2848933"
+      "bytes": 164400,
+      "sha256": "f7596a1c86d5f77460a43b1685ac2911c978f4e03dfb1db04e0cb11804e04029"
     },
     {
       "path": "logs/docker-commands.jsonl",
-      "bytes": 4803,
-      "sha256": "49e0901088e61dbe8def86208271460ef32b8ff88f5ca59a60ae93723e55258e"
+      "bytes": 4800,
+      "sha256": "982c932dec26d43af5c769dbe4d44490819c4ece8a940eb56b643e0af4deb343"
     },
     {
       "path": "logs/unittest.log",
